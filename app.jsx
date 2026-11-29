@@ -106,9 +106,15 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 
 function LoadingScreen() {
   return (
-    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'100%', gap:16 }}>
-      <img src="assets/electra-logo.png" style={{ width:64, height:64, borderRadius:16, opacity:0.85 }}/>
-      <div style={{ font:'600 13px/1 Manrope', color:'var(--text-dim)', letterSpacing:'.06em' }}>Loading…</div>
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'100%', paddingBottom:60 }}>
+      <img src="assets/electra-logo.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
+      <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, color:'var(--volt)', letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8 }}>
+        Electra
+      </div>
+      <div style={{ fontFamily:'"Barlow Condensed",sans-serif', fontWeight:800, fontSize:12, color:'var(--text-faint)', letterSpacing:'.24em', textTransform:'uppercase', marginBottom:48 }}>
+        NorCal Elite · Level 2
+      </div>
+      <div className="ptr-spin" style={{ width:24, height:24, borderRadius:12, border:'2.5px solid rgba(255,254,101,0.18)', borderTopColor:'var(--volt)' }}/>
     </div>
   );
 }
