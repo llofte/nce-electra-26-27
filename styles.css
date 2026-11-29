@@ -591,11 +591,11 @@ h1, h2, h3, h4 { margin: 0; }
 
 .cal-track {
   display: flex;
+  width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   padding-bottom: 6px;
 }
 .cal-track::-webkit-scrollbar { display: none; }
