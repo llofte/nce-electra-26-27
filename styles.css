@@ -136,11 +136,10 @@ h1, h2, h3, h4 { margin: 0; }
 .scroll {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-anchor: none;
   padding-top: 54px;   /* clear iOS status bar */
   padding-bottom: 92px; /* clear bottom nav + home indicator */
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .scroll::-webkit-scrollbar { display: none; }
