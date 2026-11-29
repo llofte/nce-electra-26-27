@@ -303,7 +303,7 @@ function App() {
       <div className="scroll" key={scrollKey} ref={scrollRef}>
         {body}
       </div>
-      <BottomNav tab={route.tab} setTab={(tab) => setRoute({ tab })}/>
+      {dataReady && <BottomNav tab={route.tab} setTab={(tab) => setRoute({ tab })}/>}
     </div>
   );
 
