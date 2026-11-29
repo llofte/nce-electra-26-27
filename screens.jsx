@@ -275,34 +275,12 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
     _setActiveIdx(idx);
     onMonthChange(idx);
   }, [onMonthChange]);
-  const trackRef = React.useRef(null);
-  const syncing = React.useRef(false);
-
   // Build date → events map
   const byDate = React.useMemo(() => {
     const map = {};
     SCHEDULE.forEach(e => (map[e.date] ||= []).push(e));
     return map;
   }, []);
-
-  // Programmatic scroll when activeIdx changes via buttons
-  React.useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    syncing.current = true;
-    el.scrollTo({ left: activeIdx * el.clientWidth, behavior: 'instant' });
-    const t = setTimeout(() => { syncing.current = false; }, 450);
-    return () => clearTimeout(t);
-  }, [activeIdx]);
-
-  // Detect manual horizontal scroll → update activeIdx
-  const onScroll = () => {
-    if (syncing.current) return;
-    const el = trackRef.current;
-    if (!el) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    if (idx !== activeIdx) setActiveIdx(idx);
-  };
 
   const activeMonth = SEASON_MONTHS[activeIdx];
   const canPrev = activeIdx > 0;
@@ -350,13 +328,11 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
         </button>
       </div>
 
-      {/* Horizontal pager of month grids */}
-      <div className="cal-track" ref={trackRef} onScroll={onScroll}>
-        {SEASON_MONTHS.map((m, i) => (
-          <div key={i} className="cal-page">
-            <MonthGrid month={m} byDate={byDate}/>
-          </div>
-        ))}
+      {/* Month grid */}
+      <div className="cal-track">
+        <div className="cal-page">
+          <MonthGrid month={activeMonth} byDate={byDate}/>
+        </div>
       </div>
 
       {/* Legend */}

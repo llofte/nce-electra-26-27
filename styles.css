@@ -589,18 +589,10 @@ h1, h2, h3, h4 { margin: 0; }
 .day-row.out-of-month.empty .events { opacity: 0.5; }
 
 .cal-track {
-  display: flex;
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
   padding-bottom: 6px;
 }
-.cal-track::-webkit-scrollbar { display: none; }
 .cal-page {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
   padding: 0 var(--pad-x);
 }
 
