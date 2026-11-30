@@ -103,7 +103,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
 
   return (
     <div className="scr">
-      <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg)' }}>
+      <div style={{ position: 'sticky', top: 'var(--safe-top)', zIndex: 20, background: 'var(--bg)' }}>
         <div style={{ position: 'relative' }}>
           <BrandMark/>
           <div style={{ position: 'absolute', top: 10, right: 'var(--pad-x)', textAlign: 'right' }}>

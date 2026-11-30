@@ -7,6 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
+  /* sticky-top: matches .scroll padding-top so headers stick just below the status bar */
+  --safe-top: 54px;
+
   /* — base / NorCal — */
   --bg:           #0a0907;
   --bg-elev:     #14110b;
@@ -98,6 +101,9 @@ body[data-mobile="1"] .app {
 }
 body[data-mobile="1"] .scroll {
   padding-top: max(20px, env(safe-area-inset-top));
+}
+body[data-mobile="1"] {
+  --safe-top: max(20px, env(safe-area-inset-top));
 }
 
 /* Wrap that scales the iOS device down to fit smaller viewports */
@@ -884,7 +890,7 @@ h1, h2, h3, h4 { margin: 0; }
   padding: 4px var(--pad-x) 14px;
   display: flex; align-items: center; gap: 10px;
   position: sticky;
-  top: 0;
+  top: var(--safe-top);
   z-index: 20;
   background: var(--bg);
 }
@@ -918,7 +924,7 @@ h1, h2, h3, h4 { margin: 0; }
 /* sticky calendar header */
 .cal-sticky {
   position: sticky;
-  top: 0;
+  top: var(--safe-top);
   z-index: 10;
   background: var(--bg);
 }
