@@ -94,7 +94,7 @@ function _buildSchedule(competitions, airtableEvents) {
     if (dow === 2 || dow === 4) {
       const iso = _iso(d);
       if (!cancelledDates.has(iso)) {
-        filtered.push({ date: iso, kind: 'practice', title: 'Athena Practice 🦉', time: '7–9 PM', team: 'athena' });
+        filtered.push({ date: iso, kind: 'practice', title: '🦉 Practice', time: '7–9 PM', team: 'athena' });
       }
     }
   }
