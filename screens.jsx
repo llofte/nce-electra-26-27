@@ -161,14 +161,6 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
             const isToday = D.same(d, TODAY);
             const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title === 'Gym Closed');
             const events = gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
-            const eDot = (e) => {
-              if (e.kind === 'practice') return e.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-              if (e.kind === 'comp')     return 'var(--gold)';
-              if (e.kind === 'travel')   return '#b478ff';
-              if (e.kind === 'lucy')     return '#ff6db5';
-              if (e.kind === 'opengym')  return 'var(--gold)';
-              return 'rgba(255,255,255,0.3)';
-            };
             const eTtlColor = (e) => {
               if (e.kind === 'comp')   return 'var(--gold-soft)';
               if (e.kind === 'travel') return '#d0acff';
@@ -193,7 +185,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                     }
                     return (
                       <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 7, minHeight: 22 }}>
-                        <div style={{ width: 5, height: 5, borderRadius: '50%', background: eDot(e), flexShrink: 0 }}/>
+                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</div>
                           {e.meta && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.meta}</div>}
@@ -578,14 +570,22 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     return { ...row, showSep };
   });
 
-  // Auto-scroll to today on mount
+  // Auto-scroll to today on mount (or reset to top for other months)
   const todayRef = React.useRef(null);
   React.useEffect(() => {
-    if (todayRef.current) {
-      requestAnimationFrame(() => {
-        todayRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
-      });
-    }
+    requestAnimationFrame(() => {
+      const scrollEl = document.querySelector('.scroll');
+      if (!scrollEl) return;
+      const el = todayRef.current;
+      if (el) {
+        const stickyEl = scrollEl.querySelector('.cal-sticky');
+        const headerBottom = stickyEl ? stickyEl.getBoundingClientRect().bottom : 0;
+        const elTop = el.getBoundingClientRect().top;
+        scrollEl.scrollTop = scrollEl.scrollTop + elTop - headerBottom - 4;
+      } else {
+        scrollEl.scrollTop = 0;
+      }
+    });
   }, []);
 
   if (markedRows.length === 0) {
@@ -596,14 +596,6 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     );
   }
 
-  const eDot = (e) => {
-    if (e.kind === 'practice') return e.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-    if (e.kind === 'comp')     return 'var(--gold)';
-    if (e.kind === 'travel')   return '#b478ff';
-    if (e.kind === 'lucy')     return '#ff6db5';
-    if (e.kind === 'opengym')  return 'var(--gold)';
-    return 'rgba(255,255,255,0.3)';
-  };
   const eTtlColor = (e) => {
     if (e.kind === 'comp')   return 'var(--gold-soft)';
     if (e.kind === 'travel') return '#d0acff';
@@ -628,7 +620,6 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
           <div
             ref={isToday ? todayRef : undefined}
             style={{
-              scrollMarginTop: 375,
               display: 'grid',
               gridTemplateColumns: '40px 1fr',
               gap: '0 10px',
@@ -664,7 +655,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                   <div key={i}
                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
                     style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
-                    <div style={{ width: 5, height: 5, borderRadius: '50%', background: eDot(e), flexShrink: 0 }}/>
+                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {e.title}

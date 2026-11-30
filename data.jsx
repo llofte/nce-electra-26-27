@@ -82,6 +82,12 @@ function _parseGCalEvent(ev) {
 
   const result = { date, kind, title: summary, time, meta };
   if (summary.startsWith('🦉')) result.team = 'athena';
+  // Store end date for multi-day all-day events (for Athena practice suppression)
+  if (ev.start?.date && ev.end?.date) {
+    const endD = new Date(ev.end.date + 'T00:00:00');
+    const startD = new Date(date + 'T00:00:00');
+    if (endD - startD > 86400000) result.endDate = ev.end.date;
+  }
   return result;
 }
 
@@ -129,6 +135,35 @@ function _buildSchedule(competitions, gcalEvents) {
 
   // Drop any practice that falls on an explicitly cancelled date
   const filtered = events.filter(e => !(e.kind === 'practice' && cancelledDates.has(e.date)));
+
+  // Build set of "gym closed" dates to suppress Athena auto-gen (expand multi-day events)
+  const closedDates = new Set();
+  events.forEach(e => {
+    if (e.kind === 'other' && e.title.toLowerCase().includes('gym closed')) {
+      closedDates.add(e.date);
+      if (e.endDate) {
+        const s = new Date(e.date + 'T00:00:00');
+        const end = new Date(e.endDate + 'T00:00:00');
+        for (let d = new Date(s); d < end; d.setDate(d.getDate() + 1)) {
+          closedDates.add(_iso(new Date(d)));
+        }
+      }
+    }
+  });
+
+  // Dates where Athena is already explicitly scheduled in GCal
+  const athenaExplicit = new Set(events.filter(e => e.team === 'athena').map(e => e.date));
+
+  // Auto-generate Athena Tue/Thu practices for the full season
+  const athStart = new Date('2026-09-01T00:00:00');
+  const athEnd   = new Date('2027-05-31T00:00:00');
+  for (let d = new Date(athStart); d < athEnd; d.setDate(d.getDate() + 1)) {
+    const dow = d.getDay();
+    if (dow !== 2 && dow !== 4) continue;
+    const ds = _iso(new Date(d));
+    if (cancelledDates.has(ds) || closedDates.has(ds) || athenaExplicit.has(ds)) continue;
+    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '🦉 Practice', time: '3 – 5pm' });
+  }
 
   // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
