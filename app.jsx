@@ -139,7 +139,11 @@ function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
 
   // Calendar month — persisted here so it survives tab switches (CalendarScreen unmounts)
-  const [calMonthIdx, setCalMonthIdx] = React.useState(null);
+  const [calMonthIdx, setCalMonthIdx] = React.useState(() => {
+    const s = sessionStorage.getItem('ptr-cal-month');
+    if (s) { sessionStorage.removeItem('ptr-cal-month'); try { return JSON.parse(s); } catch(e) {} }
+    return null;
+  });
 
   // Calendar scroll restoration — save scrollTop before drilling into a comp, restore on back
   const scrollRef      = React.useRef(null);
@@ -154,6 +158,8 @@ function App() {
   });
   const routeRef = React.useRef(route);
   React.useEffect(() => { routeRef.current = route; }, [route]);
+  const calMonthRef = React.useRef(calMonthIdx);
+  React.useEffect(() => { calMonthRef.current = calMonthIdx; }, [calMonthIdx]);
 
   // On a real phone, render native full-screen. On desktop, render the phone frame.
   const [isMobile, setIsMobile] = React.useState(() => {
@@ -252,6 +258,7 @@ function App() {
         pullVal.current = 1.5;
         setPullProgress(1.5);
         sessionStorage.setItem('ptr-route', JSON.stringify(routeRef.current));
+        if (calMonthRef.current != null) sessionStorage.setItem('ptr-cal-month', JSON.stringify(calMonthRef.current));
         setTimeout(() => window.location.reload(), 400);
       } else {
         pullVal.current = 0;
