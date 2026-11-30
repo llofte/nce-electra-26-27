@@ -317,10 +317,10 @@ h1, h2, h3, h4 { margin: 0; }
 /* Practice — Athena (blue) */
 .day-row .ev.practice.athena::before { background: var(--athena); box-shadow: 0 0 8px var(--athena-glow); }
 
-/* Comp — team color + full outline + glow */
-.day-row .ev.comp::before { background: var(--volt); box-shadow: 0 0 10px rgba(214,244,61,0.7); }
-.day-row .ev.comp { background: linear-gradient(90deg, rgba(214,244,61,0.10), var(--bg-card) 60%); border-color: rgba(214,244,61,0.28); }
-.day-row .ev.comp .what .ttl { color: var(--volt); }
+/* Comp — gold (NorCal Elite, shared by both teams) */
+.day-row .ev.comp::before { background: var(--gold); box-shadow: 0 0 10px rgba(212,164,41,0.7); }
+.day-row .ev.comp { background: linear-gradient(90deg, rgba(212,164,41,0.10), var(--bg-card) 60%); border-color: rgba(212,164,41,0.28); }
+.day-row .ev.comp .what .ttl { color: var(--gold-soft); }
 
 /* Open gym — gold left bar only, no outline */
 .day-row .ev.opengym::before { background: var(--gold); box-shadow: 0 0 8px rgba(212,164,41,0.45); }

@@ -71,8 +71,8 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
-  // Total performances: most comps = 2 days = 2 performances
-  const totalPerfs = past.reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
+  // Total performances: exclude showcase/test events, 2-day comps = 2 performances
+  const totalPerfs = past.filter(c => !c.isShowcase).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
 
   // next 7 days — grouped by date (normalize to midnight so today's events are included)
   const weekByDate = (() => {
@@ -535,7 +535,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 function CompsScreen({ tweaks, onOpenComp }) {
   const allComps = getCompetitions(tweaks);
   const upcoming = allComps.filter(c => c.status === 'upcoming');
-  const past     = allComps.filter(c => c.status === 'past');
+  const past     = allComps.filter(c => c.status === 'past' && !c.isShowcase && c.score != null);
   return (
     <div className="scr">
       <ScreenHeader title="Season Events" sub={`${TEAM.team} · ${TEAM.season}`}/>
