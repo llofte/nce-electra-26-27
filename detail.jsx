@@ -432,7 +432,7 @@ function ScheduleDay({ label, rows }) {
         {rows.map((s, i) => {
           const highlight  = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS');
           const isCall     = s.what.toLowerCase().includes('team call');
-          const teamColor  = s.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+          const teamColor  = s.team === 'athena' ? 'var(--athena)' : s.team === 'electra' ? 'var(--volt)' : 'var(--text)';
           const accent     = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text)';
           const timeColor  = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text-dim)';
           return (
@@ -530,7 +530,7 @@ function CompDivision({ comp }) {
         <div className="card" style={{ padding: 0 }}>
           {sorted.map((t, i) => (
             <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
-              <div className="badge">{i + 1}</div>
+              <div className="badge" style={t.us ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
               <div className="info">
                 <div className="nm">{t.name}</div>
                 <div className="gm">{t.gym}</div>
@@ -566,7 +566,7 @@ function CompDivision({ comp }) {
         <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)"/>
       )}
       {hasAthena && (
-        <DivSection teams={comp.divisionAthena} label="L2 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)"/>
+        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)"/>
       )}
       <div style={{ height: 24 }}/>
     </div>

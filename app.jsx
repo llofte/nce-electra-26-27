@@ -149,7 +149,11 @@ function App() {
   React.useEffect(() => { routeRef.current = route; }, [route]);
 
   // On a real phone, render native full-screen. On desktop, render the phone frame.
-  const [isMobile, setIsMobile] = React.useState(() => window.innerWidth <= 480);
+  const [isMobile, setIsMobile] = React.useState(() => {
+    const m = window.innerWidth <= 480;
+    document.body.dataset.mobile = m ? '1' : '';
+    return m;
+  });
 
   // True when running as an installed PWA (home screen), false when opened in a browser tab
   const isInstalled = React.useMemo(() =>
