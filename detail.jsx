@@ -116,22 +116,38 @@ function CompOverview({ comp }) {
     </div>
   );
 
-  const TimesKV = () => (perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA) ? (
-    <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
-      {isTwoDay ? (
+  const TimesKV = () => {
+    if (!(perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA)) return null;
+    if (isTwoDay) {
+      return (
         <>
-          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat || 'Mat A'}/>
-          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat || 'Mat A'}/>
-          <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
+          <div className="kvs">
+            <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat || 'Mat A'}/>
+            <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat || 'Mat A'}/>
+          </div>
+          {(awardsTime || awardsTimeA) && (
+            <div className="kvs" style={{ marginTop: 8 }}>
+              <div className="kv full">
+                <div className="k">{`Awards · ${fmtDow(D.parse(comp.endDate))}`}</div>
+                <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', gap: 16 }}>
+                  {awardsTime  && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(awardsTime)}</span>}
+                  {awardsTimeA && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(awardsTimeA)}</span>}
+                  {!awardsTime && !awardsTimeA && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
+                  <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2, alignSelf: 'center' }}>Main floor</small>
+                </div>
+              </div>
+            </div>
+          )}
         </>
-      ) : (
-        <>
-          <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
-          <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
-        </>
-      )}
-    </div>
-  ) : null;
+      );
+    }
+    return (
+      <div className="kvs">
+        <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
+        <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
+      </div>
+    );
+  };
 
   if (!t) {
     const hasVenue     = !!comp.venue;
