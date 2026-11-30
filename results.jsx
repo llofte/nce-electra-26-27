@@ -6,8 +6,11 @@
 function ResultsScreen({ tweaks, onOpenScoresheet }) {
   // Past comps sorted by date
   const past = getCompetitions(tweaks)
-    .filter(c => c.status === 'past' && !c.isShowcase && !c.isTest && c.score != null)
+    .filter(c => c.status === 'past' && !c.isShowcase && c.score != null)
     .sort((a, b) => a.date.localeCompare(b.date)); // oldest → newest
+
+  // Aggregates exclude test events
+  const realPast = past.filter(c => !c.isTest);
 
   if (past.length === 0) {
     const next = nextComp(tweaks);
@@ -33,10 +36,10 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
     );
   }
 
-  // Aggregates
-  const avg = (past.reduce((s, c) => s + c.score, 0) / past.length).toFixed(2);
-  const wins = past.filter(c => c.placement === 1).length;
-  const podium = past.filter(c => c.placement <= 3).length;
+  // Aggregates (real comps only, test events excluded)
+  const avg = realPast.length > 0 ? (realPast.reduce((s, c) => s + c.score, 0) / realPast.length).toFixed(2) : null;
+  const wins = realPast.filter(c => c.placement === 1).length;
+  const podium = realPast.filter(c => c.placement <= 3).length;
 
   // For the list: newest first
   const pastDesc = [...past].sort((a, b) => b.date.localeCompare(a.date));
@@ -49,7 +52,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
       <div className="statrow">
         <div className="stat">
           <div className="l">Season Avg</div>
-          <div className="v"><b>{avg}</b></div>
+          <div className="v"><b>{avg ?? '—'}</b></div>
         </div>
         <div className="stat">
           <div className="l">1st Place</div>
@@ -57,23 +60,23 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
         </div>
         <div className="stat">
           <div className="l">Podium</div>
-          <div className="v"><b>{podium}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{past.length}</span></div>
+          <div className="v"><b>{podium}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{realPast.length}</span></div>
         </div>
       </div>
 
       {/* trajectory mini chart — left=oldest, right=newest */}
-      {past.length >= 3 && (
+      {realPast.length >= 3 && (
         <div className="section">
           <h2><span className="title">Score Trajectory</span><span className="more">By comp</span></h2>
           <div className="card" style={{ padding: 14 }}>
-            <ScoreSpark data={past.map(c => ({ x: c.short, y: c.score }))}/>
+            <ScoreSpark data={realPast.map(c => ({ x: c.short, y: c.score }))}/>
           </div>
         </div>
       )}
 
       {/* result rows */}
       <div className="section">
-        <h2><span className="title">Comp Results</span><span className="more">{past.length} events</span></h2>
+        <h2><span className="title">Comp Results</span><span className="more">{realPast.length} events</span></h2>
         {pastDesc.map(c => (
           <ResultRow key={c.id} comp={c} onOpen={() => c.hasScoresheet && onOpenScoresheet(c.id)}/>
         ))}
@@ -95,24 +98,29 @@ function ResultRow({ comp, onOpen }) {
       : `${D.mon(d1)} ${D.dom(d1)} – ${D.mon(d2)} ${D.dom(d2)}`;
   const place = comp.placement;
   const suf = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
+  const extraStyle = comp.isTest ? { outline: '1.5px dotted rgba(255,255,255,0.15)', outlineOffset: '-1px' } : {};
   return (
-    <div className="comp-card result-card" onClick={onOpen}>
+    <div className="comp-card result-card" onClick={onOpen} style={extraStyle}>
       <div className="date-block" style={{ background: 'var(--bg)', borderColor: 'var(--line)', padding: '6px 4px' }}>
-        <div style={{ font: '400 30px/1 Anton', color: 'var(--volt)' }}>
-          {place}<sup style={{ fontSize: 15 }}>{suf}</sup>
-        </div>
-        {comp.of && (
-          <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {comp.of}</div>
-        )}
+        {place
+          ? <>
+              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>
+                {place}<sup style={{ fontSize: 15 }}>{suf}</sup>
+              </div>
+              {comp.of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {comp.of}</div>}
+            </>
+          : <div style={{ font: '800 11px/1.4 "Barlow Condensed"', letterSpacing: '.1em', color: 'var(--text-faint)', textTransform: 'uppercase', textAlign: 'center' }}>test</div>
+        }
       </div>
       <div className="info">
         <div className="rr-name">{comp.name}</div>
         <div className="rr-row2">{dateRange}</div>
         <div className="rr-row3">
           <Icon.Pin s={11}/> {comp.city}
+          {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · not scored</span>}
         </div>
       </div>
-      <div className="rr-score mono">{comp.score.toFixed(2)}</div>
+      <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>{comp.score.toFixed(2)}</div>
       <div className="chev"><Icon.Chev/></div>
     </div>
   );

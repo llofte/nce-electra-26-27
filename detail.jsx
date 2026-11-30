@@ -63,8 +63,9 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
                 ? (comp.status === 'past' ? 'Showcase · Complete' : daysOut === 0 ? 'SHOWCASE DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`)
                 : comp.status === 'past'
                   ? <>
-                      <span style={{ color: 'var(--volt)' }}>⚡️ {comp.placement}/{comp.of || 8}</span>
-                      {comp.placementAthena && <> · <span style={{ color: 'var(--athena)' }}>🦉 {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
+                      {comp.placement && <span style={{ color: 'var(--volt)' }}>⚡️ {comp.placement}/{comp.of || 8}</span>}
+                      {comp.placementAthena && <>{comp.placement ? ' · ' : ''}<span style={{ color: 'var(--athena)' }}>🦉 {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
+                      {!comp.placement && !comp.placementAthena && 'Past'}
                     </>
                   : daysOut === 0 ? 'COMPETITION DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`}
             </div>
@@ -205,11 +206,11 @@ function CompOverview({ comp }) {
   const PerfKV = ({ label, electraTime, athenaTime, sub }) => (
     <div className="kv">
       <div className="k">{label}</div>
-      <div className="v" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
         {athenaTime  && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(athenaTime)}</span>}
-        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-dim)' }}>TBA</span>}
-        <small style={{ color: 'var(--text-dim)' }}>{sub}</small>
+        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
+        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub}</small>
       </div>
     </div>
   );

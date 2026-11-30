@@ -114,7 +114,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
 
       {/* Stats — hidden until the first comp has results */}
       {hasPast && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 1, margin: '0 var(--pad-x) 2px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '0 var(--pad-x) 2px' }}>
           {/* Electra row */}
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius) var(--radius) 4px 4px', padding: '10px 12px' }}>
             <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--volt)', marginBottom: 8 }}>⚡️ Electra</div>
