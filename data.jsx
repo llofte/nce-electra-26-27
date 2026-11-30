@@ -142,14 +142,19 @@ function _transformCompetitions(fields) {
         isTest:        f.isTest        || false,
         noTravel:      f.noTravel      || false,
       };
-      if (f.placement)       comp.placement       = f.placement;
-      if (f.of)              comp.of              = f.of;
-      if (f.score)           comp.score           = f.score;
-      if (f.varsityUrl)      comp.varsityUrl      = f.varsityUrl;
-      if (f.mat)             comp.mat             = f.mat;
-      if (f.performance)     comp.performance     = f.performance;
-      if (f.day2Performance) comp.day2Performance = f.day2Performance;
-      if (f.awards)          comp.awards          = f.awards;
+      if (f.placement)             comp.placement             = f.placement;
+      if (f.of)                    comp.of                    = f.of;
+      if (f.score)                 comp.score                 = f.score;
+      if (f.scoreAthena)           comp.scoreAthena           = f.scoreAthena;
+      if (f.placementAthena)       comp.placementAthena       = f.placementAthena;
+      if (f.ofAthena)              comp.ofAthena              = f.ofAthena;
+      if (f.varsityUrl)            comp.varsityUrl            = f.varsityUrl;
+      if (f.mat)                   comp.mat                   = f.mat;
+      if (f.performance)           comp.performance           = f.performance;
+      if (f.day2Performance)       comp.day2Performance       = f.day2Performance;
+      if (f.performanceAthena)     comp.performanceAthena     = f.performanceAthena;
+      if (f.day2PerformanceAthena) comp.day2PerformanceAthena = f.day2PerformanceAthena;
+      if (f.awards)                comp.awards                = f.awards;
 
       const travel        = _json(f.travel);
       const lucyItinerary = _json(f.lucyItinerary);
@@ -214,7 +219,9 @@ function _transformScoresheets(fields) {
       };
     }
 
-    map[f.compId] = sheet;
+    const team = f.team || 'electra';
+    if (!map[f.compId]) map[f.compId] = {};
+    map[f.compId][team] = sheet;
   });
   return map;
 }
@@ -265,8 +272,8 @@ window.DATA_READY = (async () => {
   });
 
   // Keep SCORESHEET / SCORESHEET_BCB for backward compat with any direct refs
-  const SCORESHEET     = SCORESHEETS['volt-2026'] || null;
-  const SCORESHEET_BCB = SCORESHEETS['bcb-2026']  || null;
+  const SCORESHEET     = SCORESHEETS['volt-2026']?.electra || null;
+  const SCORESHEET_BCB = SCORESHEETS['bcb-2026']?.electra  || null;
 
   const DOCUMENTS = [...docFields].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 

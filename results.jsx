@@ -158,7 +158,7 @@ function ScoreSpark({ data }) {
 // SCORESHEET SCREEN — deep dive
 // ============================================================
 function ScoresheetScreen({ compId, onBack }) {
-  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]) || SCORESHEET;
+  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || SCORESHEET;
   const hasTwoDay = !!s.categories1;
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = pendingDay2 ? s.totals1 : s.totals;

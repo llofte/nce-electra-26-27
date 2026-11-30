@@ -58,10 +58,15 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
         <div className="chevron-bg"/>
         <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <div className="eyebrow" style={{ color: 'var(--volt)' }}>
+            <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>
               {comp.isShowcase
                 ? (comp.status === 'past' ? 'Showcase · Complete' : daysOut === 0 ? 'SHOWCASE DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`)
-                : (comp.status === 'past' ? `Final · Placed ${comp.placement}/${comp.of || 8}` : daysOut === 0 ? 'COMPETITION DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`)}
+                : comp.status === 'past'
+                  ? <>
+                      <span style={{ color: 'var(--volt)' }}>⚡️ {comp.placement}/{comp.of || 8}</span>
+                      {comp.placementAthena && <> · <span style={{ color: 'var(--athena)' }}>🦉 {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
+                    </>
+                  : daysOut === 0 ? 'COMPETITION DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`}
             </div>
             <div style={{ font: '400 26px/1 Anton', textTransform: 'uppercase', marginTop: 6, color: 'var(--text)' }}>
               {comp.name}
@@ -188,33 +193,36 @@ function CompOverview({ comp }) {
       </>
     );
   }
-  const perfTime  = comp.performance && new Date(comp.performance);
-  const perf2Time = comp.day2Performance && new Date(comp.day2Performance);
-  const awardsTime= comp.awards && new Date(comp.awards);
-  const isTwoDay  = !!comp.endDate && comp.endDate !== comp.date;
+  const perfTime      = comp.performance           && new Date(comp.performance);
+  const perf2Time     = comp.day2Performance       && new Date(comp.day2Performance);
+  const perfTimeA     = comp.performanceAthena     && new Date(comp.performanceAthena);
+  const perf2TimeA    = comp.day2PerformanceAthena && new Date(comp.day2PerformanceAthena);
+  const awardsTime    = comp.awards                && new Date(comp.awards);
+  const isTwoDay      = !!comp.endDate && comp.endDate !== comp.date;
   const fmtTime = (d) => d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
   const fmtDow  = (d) => d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
+
+  const PerfKV = ({ label, electraTime, athenaTime, sub }) => (
+    <div className="kv">
+      <div className="k">{label}</div>
+      <div className="v" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
+        {athenaTime  && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(athenaTime)}</span>}
+        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-dim)' }}>TBA</span>}
+        <small style={{ color: 'var(--text-dim)' }}>{sub}</small>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* 3-up KV row — only shown when at least one time is available */}
-      {(perfTime || perf2Time || awardsTime) && (
+      {(perfTime || perf2Time || awardsTime || perfTimeA || perf2TimeA) && (
         <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
           {isTwoDay ? (
             <>
-              <div className="kv">
-                <div className="k">Day 1 · {fmtDow(D.parse(comp.date))}</div>
-                <div className="v" style={{ color: 'var(--volt)' }}>
-                  {fmtTime(perfTime)}
-                  <small style={{ color: 'var(--text-dim)' }}>Prelims · {comp.mat || 'Mat A'}</small>
-                </div>
-              </div>
-              <div className="kv">
-                <div className="k">Day 2 · {fmtDow(D.parse(comp.endDate))}</div>
-                <div className="v" style={{ color: 'var(--volt)' }}>
-                  {fmtTime(perf2Time)}
-                  <small style={{ color: 'var(--text-dim)' }}>Finals · {comp.mat || 'Mat A'}</small>
-                </div>
-              </div>
+              <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={`Prelims · ${comp.mat || 'Mat A'}`}/>
+              <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={`Finals · ${comp.mat || 'Mat A'}`}/>
               <div className="kv">
                 <div className="k">Awards · {fmtDow(D.parse(comp.endDate))}</div>
                 <div className="v">
@@ -225,13 +233,7 @@ function CompOverview({ comp }) {
             </>
           ) : (
             <>
-              <div className="kv">
-                <div className="k">Performance</div>
-                <div className="v" style={{ color: 'var(--volt)' }}>
-                  {fmtTime(perfTime)}
-                  <small style={{ color: 'var(--text-dim)' }}>{fmtDow(D.parse(comp.date))} · {comp.mat || 'Mat A'}</small>
-                </div>
-              </div>
+              <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
               <div className="kv">
                 <div className="k">Awards</div>
                 <div className="v">

@@ -71,6 +71,12 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
+  const scoredPastA = past.filter(c => c.scoreAthena != null && !isNaN(c.scoreAthena) && !c.isShowcase && !c.isTest);
+  const seasonAvgA = scoredPastA.length > 0
+    ? (scoredPastA.reduce((s, c) => s + c.scoreAthena, 0) / scoredPastA.length).toFixed(2)
+    : null;
+  const lastA = past.find(c => c.placementAthena != null);
+
   // Total performances: exclude showcase/test events, 2-day comps = 2 performances
   const totalPerfs = past.filter(c => !c.isShowcase && !c.isTest).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
 
@@ -108,18 +114,42 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
 
       {/* Stats — hidden until the first comp has results */}
       {hasPast && (
-        <div className="statrow">
-          <div className="stat">
-            <div className="l">Last Result</div>
-            <div className="v">{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 16, color: 'var(--text-dim)' }}> / {lastPlace.of}</span></> : '—'}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 1, margin: '0 var(--pad-x) 2px' }}>
+          {/* Electra row */}
+          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius) var(--radius) 4px 4px', padding: '10px 12px' }}>
+            <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--volt)', marginBottom: 8 }}>⚡️ Electra</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
+                <div className="l">Last</div>
+                <div className="v">{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastPlace.of}</span></> : '—'}</div>
+              </div>
+              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
+                <div className="l">Avg</div>
+                <div className="v">{seasonAvg ?? '—'}</div>
+              </div>
+              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
+                <div className="l">Perfs</div>
+                <div className="v">{totalPerfs}</div>
+              </div>
+            </div>
           </div>
-          <div className="stat">
-            <div className="l">Season Avg</div>
-            <div className="v">{seasonAvg ?? '—'}</div>
-          </div>
-          <div className="stat">
-            <div className="l">Performances</div>
-            <div className="v">{totalPerfs}</div>
+          {/* Athena row */}
+          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: '4px 4px var(--radius) var(--radius)', padding: '10px 12px' }}>
+            <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--athena)', marginBottom: 8 }}>🦉 Athena</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
+                <div className="l">Last</div>
+                <div className="v">{lastA?.placementAthena ? <><b>{lastA.placementAthena}{ord(lastA.placementAthena)}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastA.ofAthena || 8}</span></> : '—'}</div>
+              </div>
+              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
+                <div className="l">Avg</div>
+                <div className="v">{seasonAvgA ?? '—'}</div>
+              </div>
+              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
+                <div className="l">Perfs</div>
+                <div className="v">{totalPerfs}</div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -582,12 +612,15 @@ function CompsScreen({ tweaks, onOpenComp }) {
                   <div className="name">{c.name}</div>
                   <div className="loc">
                     <Icon.Pin s={11}/> {c.city}
-                    {c.score != null
-                      ? <> · <span className="mono" style={{ color: 'var(--volt)' }}>{c.score}</span> · <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placement)}{c.of ? ` / ${c.of}` : ''}</span></>
-                      : c.isShowcase
-                        ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>showcase</span></>
-                        : c.isTest
-                          ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>test event</span></>
+                    {c.isShowcase
+                      ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>showcase</span></>
+                      : c.isTest
+                        ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>test event</span></>
+                        : (c.score != null || c.scoreAthena != null)
+                          ? <>
+                              {c.score != null && <> · <span className="mono" style={{ color: 'var(--volt)' }}>⚡️{c.score}</span> <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placement)}{c.of ? `/${c.of}` : ''}</span></>}
+                              {c.scoreAthena != null && <> · <span className="mono" style={{ color: 'var(--athena)' }}>🦉{c.scoreAthena}</span> <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placementAthena)}{c.ofAthena ? `/${c.ofAthena}` : ''}</span></>}
+                            </>
                           : null
                     }
                   </div>
