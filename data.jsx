@@ -1,4 +1,4 @@
-/* data.jsx — Airtable fetch layer
+/* data.jsx — Airtable (competitions, scoresheets, docs) + Google Calendar (schedule events)
    Fetches live data at load time. Exposes window.DATA_READY (a Promise).
    All other files read from window globals set when that promise resolves.
 */
@@ -8,11 +8,13 @@ const _AT_TOKEN = 'pat4CAmwCXz8nym0u.68a3330cec9f83ee61c393eed50daf4eaa210de6e9f
 const _TABLES = {
   competitions:   'tblwO8Lc3uJrLuDiy',
   scoresheets:    'tblFAowYjjrgiJ7VV',
-  scheduleEvents: 'tbl0CgfVzcVa2i87k',
   documents:      'tbl6yVDDuOw4HwYoC',
 };
 
-// Fetch every record from a table, handling Airtable pagination automatically
+const _GC_CALENDAR_ID = '900f97984ef6ce54d8b76f179f549736d7b863bdf3cae5588023844ca60f0e7f@group.calendar.google.com';
+const _GC_API_KEY     = 'AIzaSyDAkQ4CTadNE8ff3jjkducWMhOGeoX73pI';
+
+// Fetch every record from an Airtable table, handling pagination automatically
 async function _fetchAll(tableId) {
   const records = [];
   let offset = null;
@@ -34,8 +36,67 @@ function _json(str) {
 }
 
 // ============================================================
-// SCHEDULE — All events (practices, open gyms, privates, closures,
-// cancellations) come from Airtable Schedule Events table.
+// GOOGLE CALENDAR — schedule events
+// ============================================================
+
+function _fmtTimeRange(startDT, endDT) {
+  const toH = (dt) => {
+    const d = new Date(dt);
+    let h = d.getHours(), m = d.getMinutes();
+    const suffix = h >= 12 ? 'pm' : 'am';
+    if (h > 12) h -= 12;
+    if (h === 0) h = 12;
+    return { str: m ? `${h}:${String(m).padStart(2,'0')}` : String(h), suffix };
+  };
+  const s = toH(startDT), e = toH(endDT);
+  if (s.suffix === e.suffix) return `${s.str} – ${e.str}${e.suffix}`;
+  return `${s.str}${s.suffix} – ${e.str}${e.suffix}`;
+}
+
+function _parseGCalEvent(ev) {
+  const summary  = ev.summary || '';
+  const startRaw = ev.start?.dateTime || ev.start?.date || '';
+  const date     = startRaw.substring(0, 10);
+  const time     = ev.start?.dateTime && ev.end?.dateTime
+    ? _fmtTimeRange(ev.start.dateTime, ev.end.dateTime)
+    : '';
+
+  const lower = summary.toLowerCase();
+  let kind = 'other';
+  if (lower.includes('practice'))      kind = 'practice';
+  else if (lower.includes('open gym')) kind = 'opengym';
+  else if (lower.includes('cancel'))   kind = 'cancelled';
+
+  const result = { date, kind, title: summary, time, meta: ev.description || '' };
+  if (summary.startsWith('🦉')) result.team = 'athena';
+  return result;
+}
+
+async function _fetchGCalEvents() {
+  const events = [];
+  let pageToken = null;
+  do {
+    const params = new URLSearchParams({
+      key:          _GC_API_KEY,
+      timeMin:      '2026-05-01T00:00:00Z',
+      timeMax:      '2027-06-01T00:00:00Z',
+      singleEvents: 'true',
+      orderBy:      'startTime',
+      maxResults:   '2500',
+    });
+    if (pageToken) params.set('pageToken', pageToken);
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(_GC_CALENDAR_ID)}/events?${params}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Google Calendar: ${res.status}`);
+    const data = await res.json();
+    events.push(...(data.items || []));
+    pageToken = data.nextPageToken || null;
+  } while (pageToken);
+  return events.map(_parseGCalEvent);
+}
+
+// ============================================================
+// SCHEDULE — merge GCal events with competition auto-gen
 // ============================================================
 const _iso = (d) => {
   const y = d.getFullYear();
@@ -44,37 +105,26 @@ const _iso = (d) => {
   return `${y}-${m}-${day}`;
 };
 
-function _buildSchedule(competitions, airtableEvents) {
+function _buildSchedule(competitions, gcalEvents) {
+  const cancelledDates = new Set();
   const events = [];
 
-  // Airtable events: merge non-cancellations; track cancelled dates
-  const cancelledDates = new Set();
-  airtableEvents.forEach(f => {
-    if (f.kind === 'cancelled') {
-      cancelledDates.add(f.date);
-    } else {
-      events.push({
-        date: f.date,
-        kind: f.kind,
-        title: f.title || '',
-        meta: f.meta || '',
-        time: f.time || '',
-        ...(f.compId ? { compId: f.compId } : {}),
-      });
-    }
+  gcalEvents.forEach(e => {
+    if (e.kind === 'cancelled') cancelledDates.add(e.date);
+    else events.push(e);
   });
 
-  // Remove any Mon/Wed practice whose date was cancelled
+  // Drop any practice that falls on an explicitly cancelled date
   const filtered = events.filter(e => !(e.kind === 'practice' && cancelledDates.has(e.date)));
 
-  // Add comp days + travel day from the competitions list
+  // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
     if (!c.noTravel) {
       const d1 = new Date(c.date + 'T00:00:00');
       const travel = new Date(d1.getTime() - 86400000);
       const outbound = c.lucyItinerary?.flights?.outbound;
       filtered.push({
-        date: _iso(travel), kind: 'travel', compId: c.id,
+        date:  _iso(travel), kind: 'travel', compId: c.id,
         title: `Travel → ${c.city.split(',')[0]}`,
         meta:  outbound ? `${outbound.from} → ${outbound.to}` : '',
         time:  outbound ? outbound.depart : '',
@@ -86,23 +136,6 @@ function _buildSchedule(competitions, airtableEvents) {
     }
   });
 
-  // Auto-generate Athena practices: Tue (2) and Thu (4), 7–9 PM — Lucy joined Nov 29
-  const _athenaStart = new Date('2026-11-29T00:00:00');
-  const _athenaEnd   = new Date('2027-05-24T00:00:00');
-  for (let d = new Date(_athenaStart); d <= _athenaEnd; d.setDate(d.getDate() + 1)) {
-    const dow = d.getDay();
-    if (dow === 2 || dow === 4) {
-      const iso = _iso(d);
-      if (!cancelledDates.has(iso)) {
-        filtered.push({ date: iso, kind: 'practice', title: '🦉 Practice', time: '7 – 9pm', team: 'athena' });
-      }
-    }
-  }
-  // Nov 29 added practices (Saturday — Lucy's first Athena session)
-  filtered.push({ date: '2026-11-29', kind: 'practice', title: '🦉 Added Practice', time: '3 – 5pm', team: 'athena' });
-  filtered.push({ date: '2026-11-29', kind: 'practice', title: '⚡️ Added Practice', time: '7 – 9pm' });
-
-  // travel before comp (drives/flights announced before comp block on the same day)
   const kindOrder = { travel: 0, comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
   const parseTime = (t) => {
     if (!t) return -1;
@@ -202,7 +235,6 @@ function _transformScoresheets(fields) {
       leaderboard:  _json(f.leaderboard)  || [],
     };
 
-    // Day 2 totals only if data exists
     if (f.raw2) {
       sheet.totals = {
         raw:        f.raw2   || 0,
@@ -260,16 +292,16 @@ const SEASON_MONTHS = (() => {
 // Bootstrap — fetch everything, set window globals, resolve
 // ============================================================
 window.DATA_READY = (async () => {
-  const [compFields, sheetFields, eventFields, docFields] = await Promise.all([
+  const [compFields, sheetFields, gcalEvents, docFields] = await Promise.all([
     _fetchAll(_TABLES.competitions),
     _fetchAll(_TABLES.scoresheets),
-    _fetchAll(_TABLES.scheduleEvents),
+    _fetchGCalEvents(),
     _fetchAll(_TABLES.documents),
   ]);
 
   const COMPETITIONS = _transformCompetitions(compFields);
   const SCORESHEETS  = _transformScoresheets(sheetFields);
-  const SCHEDULE     = _buildSchedule(COMPETITIONS, eventFields);
+  const SCHEDULE     = _buildSchedule(COMPETITIONS, gcalEvents);
 
   const COMP_BY_DATE = {};
   COMPETITIONS.forEach(c => {
@@ -277,7 +309,6 @@ window.DATA_READY = (async () => {
     if (c.endDate) COMP_BY_DATE[c.endDate] = c.id;
   });
 
-  // Keep SCORESHEET / SCORESHEET_BCB for backward compat with any direct refs
   const SCORESHEET     = SCORESHEETS['volt-2026']?.electra || null;
   const SCORESHEET_BCB = SCORESHEETS['bcb-2026']?.electra  || null;
 
