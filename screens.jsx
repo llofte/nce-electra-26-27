@@ -103,11 +103,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
 
   return (
     <div className="scr">
-      <div style={{ position: 'relative' }}>
-        <BrandMark/>
-        <div style={{ position: 'absolute', top: 10, right: 'var(--pad-x)', textAlign: 'right' }}>
-          <div style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>{todayDow}</div>
-          <div style={{ font: '800 21px/1 "Barlow Condensed"', letterSpacing: '.06em', color: 'var(--text-dim)', textTransform: 'uppercase', marginTop: 4 }}>{todayDate}</div>
+      <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg)' }}>
+        <div style={{ position: 'relative' }}>
+          <BrandMark/>
+          <div style={{ position: 'absolute', top: 10, right: 'var(--pad-x)', textAlign: 'right' }}>
+            <div style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>{todayDow}</div>
+            <div style={{ font: '800 21px/1 "Barlow Condensed"', letterSpacing: '.06em', color: 'var(--text-dim)', textTransform: 'uppercase', marginTop: 4 }}>{todayDate}</div>
+          </div>
         </div>
       </div>
 
@@ -406,10 +408,9 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
 
   return (
     <div className="scr">
-      <ScreenHeader title="Season Calendar" sub="May 2026 – May 2027"/>
-
-      {/* Sticky: month switcher + grid + legend */}
+      {/* Sticky: screen header + month switcher + grid + legend */}
       <div className="cal-sticky">
+        <ScreenHeader title="Season Calendar" sub="May 2026 – May 2027"/>
         <div className="cal-monthbar">
           <button className="mb-arr" onClick={() => changeMonthTo(activeIdx - 1)} aria-label="Previous month" disabled={!canPrev}>
             <Icon.Chev dir="left"/>
@@ -627,7 +628,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
           <div
             ref={isToday ? todayRef : undefined}
             style={{
-              scrollMarginTop: 320,
+              scrollMarginTop: 375,
               display: 'grid',
               gridTemplateColumns: '40px 1fr',
               gap: '0 10px',

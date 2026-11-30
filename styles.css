@@ -879,10 +879,19 @@ h1, h2, h3, h4 { margin: 0; }
 .statrow .stat .v { font: 400 24px/1 'Anton'; color: var(--text); margin-top: 6px; }
 .statrow .stat .v b { color: var(--volt); }
 
-/* doc page header */
+/* doc page header — sticky on all screens */
 .scr-hdr {
   padding: 4px var(--pad-x) 14px;
   display: flex; align-items: center; gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+/* inside cal-sticky the wrapper handles the sticking — don't double-stick */
+.cal-sticky .scr-hdr {
+  position: relative;
+  z-index: auto;
 }
 .scr-hdr .back {
   width: 36px; height: 36px; border-radius: 12px;

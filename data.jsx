@@ -99,8 +99,8 @@ function _buildSchedule(competitions, airtableEvents) {
     }
   }
   // Nov 29 added practices (Saturday — Lucy's first Athena session)
-  filtered.push({ date: '2026-11-29', kind: 'practice', title: 'Added Practice', time: '3 – 5pm', team: 'athena' });
-  filtered.push({ date: '2026-11-29', kind: 'practice', title: 'Added Practice', time: '7 – 9pm' });
+  filtered.push({ date: '2026-11-29', kind: 'practice', title: '🦉 Added Practice', time: '3 – 5pm', team: 'athena' });
+  filtered.push({ date: '2026-11-29', kind: 'practice', title: '⚡️ Added Practice', time: '7 – 9pm' });
 
   // travel before comp (drives/flights announced before comp block on the same day)
   const kindOrder = { travel: 0, comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
