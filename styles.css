@@ -908,10 +908,10 @@ h1, h2, h3, h4 { margin: 0; }
 .scr-hdr .ttl { font: 800 17px/1 'Barlow Condensed'; letter-spacing: .08em; text-transform: uppercase; }
 .scr-hdr .sub { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
 
-/* fade-in for screen swaps */
+/* fade-in for screen swaps — no transform: Safari breaks position:sticky inside transformed ancestors */
 @keyframes scrIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 .scr { animation: scrIn .22s ease both; width: 100%; }
 
