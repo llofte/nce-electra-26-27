@@ -55,19 +55,32 @@ function _fmtTimeRange(startDT, endDT) {
 
 function _parseGCalEvent(ev) {
   const summary  = ev.summary || '';
+  const desc     = ev.description || '';
   const startRaw = ev.start?.dateTime || ev.start?.date || '';
   const date     = startRaw.substring(0, 10);
   const time     = ev.start?.dateTime && ev.end?.dateTime
     ? _fmtTimeRange(ev.start.dateTime, ev.end.dateTime)
     : '';
 
-  const lower = summary.toLowerCase();
-  let kind = 'other';
-  if (lower.includes('practice'))      kind = 'practice';
-  else if (lower.includes('open gym')) kind = 'opengym';
-  else if (lower.includes('cancel'))   kind = 'cancelled';
+  // Explicit kind tag in description takes priority over title inference
+  const kindMatch = desc.match(/(?:^|\n)kind:(\w+)/);
+  let kind;
+  if (kindMatch) {
+    kind = kindMatch[1];
+  } else {
+    const lower = summary.toLowerCase();
+    if (lower.includes('practice'))      kind = 'practice';
+    else if (lower.includes('open gym')) kind = 'opengym';
+    else if (lower.includes('lucy'))     kind = 'lucy';
+    else if (lower.includes('drive'))    kind = 'travel';
+    else if (lower.includes('cancel'))   kind = 'cancelled';
+    else kind = 'other';
+  }
 
-  const result = { date, kind, title: summary, time, meta: ev.description || '' };
+  // Strip kind: tag from meta
+  const meta = desc.replace(/(?:^|\n)kind:\w+/g, '').trim();
+
+  const result = { date, kind, title: summary, time, meta };
   if (summary.startsWith('🦉')) result.team = 'athena';
   return result;
 }
