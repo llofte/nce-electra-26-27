@@ -15,6 +15,13 @@ function IOSInstallPrompt() {
 
   if (!visible) return null;
 
+  const LinesIcon = () => (
+    <svg width="18" height="14" viewBox="0 0 18 14" fill="#5ac8fa" style={{ display:'inline',verticalAlign:'middle',margin:'0 2px 1px' }}>
+      <rect x="0" y="0" width="18" height="2" rx="1"/>
+      <rect x="0" y="6" width="18" height="2" rx="1"/>
+      <rect x="0" y="12" width="18" height="2" rx="1"/>
+    </svg>
+  );
   const DotsIcon = () => (
     <svg width="18" height="6" viewBox="0 0 18 6" fill="#5ac8fa" style={{ display:'inline',verticalAlign:'middle',margin:'0 2px 1px' }}>
       <circle cx="2" cy="3" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="16" cy="3" r="2"/>
@@ -33,7 +40,7 @@ function IOSInstallPrompt() {
   );
 
   const steps = [
-    <span>Tap <DotsIcon/> in the bottom right corner of Safari</span>,
+    <span>Tap <LinesIcon/> next to the URL bar or <DotsIcon/> in the corner of Safari</span>,
     <span>Tap <b style={{color:'var(--text)'}}>Share</b> <ShareIcon/></span>,
     <span>Tap <b style={{color:'var(--text)'}}>View More</b> <ChevDownIcon/></span>,
     <span>Tap <b style={{color:'var(--text)'}}>Add to Home Screen</b> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5ac8fa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ display:'inline',verticalAlign:'middle',margin:'0 2px 1px' }}><rect x="1" y="1" width="14" height="14" rx="3"/><path d="M8 5v6M5 8h6"/></svg></span>,
@@ -109,9 +116,9 @@ function LoadingScreen() {
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'100%', paddingBottom:60 }}>
       <img src="assets/athectra.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
       <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8, display:'flex', alignItems:'center' }}>
-        <span style={{ color:'var(--athena)' }}>ATH</span>
-        <span style={{ background:'linear-gradient(90deg, var(--athena) 50%, var(--volt) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>E</span>
-        <span style={{ color:'var(--volt)' }}>CTRA</span>
+        <span style={{ color:'var(--volt)' }}>ELECTR</span>
+        <span style={{ background:'linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>A</span>
+        <span style={{ color:'var(--athena)' }}>THENA</span>
       </div>
       <div style={{ fontFamily:'"Barlow Condensed",sans-serif', fontWeight:800, fontSize:12, color:'var(--text-faint)', letterSpacing:'.24em', textTransform:'uppercase', marginBottom:48 }}>
         NorCal Elite All-Stars
