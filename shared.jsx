@@ -139,7 +139,7 @@ function getCompetitions(tweaks) {
 }
 function getEffectiveToday(tweaks) {
   if (tweaks?.preSeason) return new Date(2026, 8, 1); // Sep 1, 2026 (before first comp)
-  return TODAY;
+  return new Date(); // always use current device time, not cached load time
 }
 
 // Get the next upcoming comp from today (or pseudo-today in preSeason)
@@ -153,8 +153,8 @@ function nextComp(tweaks) {
 
 // Build countdown numbers relative to an arbitrary "today"
 function countdownTo(targetISO, fromToday) {
-  const today = fromToday || TODAY;
-  const target = new Date(targetISO);
+  const today = fromToday || new Date(); // always use current device time
+  const target = D.parse(targetISO);    // local midnight, not UTC
   const diff = target - today;
   const days  = Math.max(0, Math.floor(diff / 86400000));
   const hours = Math.max(0, Math.floor((diff / 3600000) % 24));

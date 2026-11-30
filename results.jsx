@@ -16,7 +16,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
     const next = nextComp(tweaks);
     return (
       <div className="scr">
-        <ScreenHeader title="Season Results" sub={`Electra · ${TEAM.season}`}/>
+        <ScreenHeader title="Season Results" sub={`Electra · Athena · ${TEAM.season}`}/>
         <div className="empty-state">
           <div className="empty-icon">
             <Icon.Trophy s={56}/>
@@ -40,27 +40,42 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
   const avg = realPast.length > 0 ? (realPast.reduce((s, c) => s + c.score, 0) / realPast.length).toFixed(2) : null;
   const wins = realPast.filter(c => c.placement === 1).length;
   const podium = realPast.filter(c => c.placement <= 3).length;
+  const realPastA = realPast.filter(c => c.scoreAthena != null);
+  const avgA = realPastA.length > 0 ? (realPastA.reduce((s, c) => s + c.scoreAthena, 0) / realPastA.length).toFixed(2) : null;
+  const winsA = realPast.filter(c => c.placementAthena === 1).length;
+  const podiumA = realPast.filter(c => c.placementAthena != null && c.placementAthena <= 3).length;
 
   // For the list: newest first
   const pastDesc = [...past].sort((a, b) => b.date.localeCompare(a.date));
 
+  const StatRow = ({ color, avgVal, winsVal, podiumVal, total }) => (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0, padding: '10px 12px' }}>
+      <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
+        <div className="l">Avg</div>
+        <div className="v" style={{ color }}><b>{avgVal ?? '—'}</b></div>
+      </div>
+      <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
+        <div className="l">1st</div>
+        <div className="v" style={{ color }}><b>{winsVal}</b></div>
+      </div>
+      <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
+        <div className="l">Podium</div>
+        <div className="v" style={{ color }}><b>{podiumVal}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{total}</span></div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="scr">
-      <ScreenHeader title="Season Results" sub={`Electra · ${TEAM.season}`}/>
+      <ScreenHeader title="Season Results" sub={`Electra · Athena · ${TEAM.season}`}/>
 
-      {/* season aggregate cards */}
-      <div className="statrow">
-        <div className="stat">
-          <div className="l">Season Avg</div>
-          <div className="v"><b>{avg ?? '—'}</b></div>
-        </div>
-        <div className="stat">
-          <div className="l">1st Place</div>
-          <div className="v"><b>{wins}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> wins</span></div>
-        </div>
-        <div className="stat">
-          <div className="l">Podium</div>
-          <div className="v"><b>{podium}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{realPast.length}</span></div>
+      {/* season aggregate stats */}
+      <div className="section" style={{ paddingTop: 14, paddingBottom: 0 }}>
+        <h2 style={{ marginBottom: 8 }}><span className="title">Season Stats</span></h2>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}>
+          <StatRow color="var(--volt)"   avgVal={avg}  winsVal={wins}  podiumVal={podium}  total={realPast.length}/>
+          <div style={{ height: 1, background: 'var(--line)', margin: '0 12px' }}/>
+          <StatRow color="var(--athena)" avgVal={avgA} winsVal={winsA} podiumVal={podiumA} total={realPastA.length}/>
         </div>
       </div>
 
@@ -76,7 +91,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
 
       {/* Unified results — one row per comp, both teams */}
       <div className="section">
-        <h2><span className="title">Results</span><span className="more">{realPast.length} events</span></h2>
+        <h2><span className="title">Comps</span><span className="more">{realPast.length} events</span></h2>
         {pastDesc.map(c => (
           <ResultRow key={c.id} comp={c} onOpen={() => (c.hasScoresheet || !!c.scoreAthena) && onOpenScoresheet(c.id, 'electra')}/>
         ))}
@@ -88,14 +103,6 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
 
 function ResultRow({ comp, onOpen }) {
   const d1 = D.parse(comp.date);
-  const d2 = comp.endDate ? D.parse(comp.endDate) : d1;
-  const sameDay = comp.date === comp.endDate || !comp.endDate;
-  const sameMonth = d1.getMonth() === d2.getMonth();
-  const dateRange = sameDay
-    ? `${D.mon(d1)} ${D.dom(d1)}`
-    : sameMonth
-      ? `${D.mon(d1)} ${D.dom(d1)}–${D.dom(d2)}`
-      : `${D.mon(d1)} ${D.dom(d1)} – ${D.mon(d2)} ${D.dom(d2)}`;
   const ePlace = comp.placement;
   const aPlace = comp.placementAthena;
   const hasA = comp.scoreAthena != null;
@@ -103,40 +110,38 @@ function ResultRow({ comp, onOpen }) {
   const suf = p => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
 
   return (
-    <div className="comp-card result-card" onClick={onOpen} style={extraStyle}>
-      <div className="date-block">
+    <div className="comp-card result-card" onClick={onOpen} style={{ ...extraStyle, gridTemplateColumns: '56px 1fr auto', alignItems: 'start' }}>
+      <div className="date-block" style={{ marginTop: 4 }}>
         <div className="mo">{D.mon(d1)}</div>
         <div className="day">{D.dom(d1)}</div>
       </div>
       <div className="info">
         <div className="rr-name">{comp.name}</div>
-        <div className="rr-row2">{dateRange}</div>
-        <div className="rr-row3">
+        <div className="rr-row2">
           <Icon.Pin s={11}/> {comp.city}
           {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · test</span>}
         </div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 6 }}>
-        {/* Electra row */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-          {ePlace
-            ? <span style={{ font: '400 20px/1 Anton', color: 'var(--volt)' }}>⚡️ {ePlace}<sup style={{ fontSize: 12 }}>{suf(ePlace)}</sup></span>
-            : <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>⚡️</span>
-          }
-          <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--volt)' }}>{comp.score.toFixed(2)}</span>
-        </div>
-        {/* Athena row */}
-        {hasA && (
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-            {aPlace
-              ? <span style={{ font: '400 20px/1 Anton', color: 'var(--athena)' }}>🦉 {aPlace}<sup style={{ fontSize: 12 }}>{suf(aPlace)}</sup></span>
-              : <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>🦉</span>
+        {/* Team scores — horizontal, bottom of card */}
+        <div style={{ display: 'flex', gap: 18, marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)', alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+            {ePlace
+              ? <span style={{ font: '400 24px/1 Anton', color: 'var(--volt)' }}>⚡️ {ePlace}<sup style={{ fontSize: 13 }}>{suf(ePlace)}</sup></span>
+              : <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>⚡️</span>
             }
-            <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--athena)' }}>{comp.scoreAthena.toFixed(2)}</span>
+            <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--volt)' }}>{comp.score.toFixed(2)}</span>
           </div>
-        )}
+          {hasA && (
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+              {aPlace
+                ? <span style={{ font: '400 24px/1 Anton', color: 'var(--athena)' }}>🦉 {aPlace}<sup style={{ fontSize: 13 }}>{suf(aPlace)}</sup></span>
+                : <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>🦉</span>
+              }
+              <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--athena)' }}>{comp.scoreAthena.toFixed(2)}</span>
+            </div>
+          )}
+        </div>
       </div>
-      <div className="chev"><Icon.Chev/></div>
+      <div className="chev" style={{ marginTop: 4 }}><Icon.Chev/></div>
     </div>
   );
 }

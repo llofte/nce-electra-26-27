@@ -114,40 +114,32 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
 
       {/* Stats — hidden until the first comp has results */}
       {hasPast && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '0 var(--pad-x) 2px' }}>
-          {/* Electra row */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius) var(--radius) 4px 4px', padding: '10px 12px' }}>
+        <div style={{ display: 'flex', gap: 8, margin: '0 var(--pad-x) 2px' }}>
+          {/* Electra card */}
+          <div style={{ flex: 1, background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '10px 12px' }}>
             <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--volt)', marginBottom: 8 }}>⚡️ Electra</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
               <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-                <div className="l">Last</div>
+                <div className="l">Recent</div>
                 <div className="v">{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastPlace.of}</span></> : '—'}</div>
               </div>
-              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
+              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
                 <div className="l">Avg</div>
                 <div className="v">{seasonAvg ?? '—'}</div>
               </div>
-              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-                <div className="l">Perfs</div>
-                <div className="v">{totalPerfs}</div>
-              </div>
             </div>
           </div>
-          {/* Athena row */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: '4px 4px var(--radius) var(--radius)', padding: '10px 12px' }}>
+          {/* Athena card */}
+          <div style={{ flex: 1, background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '10px 12px' }}>
             <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--athena)', marginBottom: 8 }}>🦉 Athena</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
               <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-                <div className="l">Last</div>
+                <div className="l">Recent</div>
                 <div className="v">{lastA?.placementAthena ? <><b>{lastA.placementAthena}{ord(lastA.placementAthena)}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastA.ofAthena || 8}</span></> : '—'}</div>
               </div>
-              <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
+              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
                 <div className="l">Avg</div>
                 <div className="v">{seasonAvgA ?? '—'}</div>
-              </div>
-              <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-                <div className="l">Perfs</div>
-                <div className="v">{totalPerfs}</div>
               </div>
             </div>
           </div>
@@ -579,7 +571,7 @@ function CompsScreen({ tweaks, onOpenComp }) {
   const past     = allComps.filter(c => c.status === 'past');
   return (
     <div className="scr">
-      <ScreenHeader title="Season Events" sub={`${TEAM.team} · ${TEAM.season}`}/>
+      <ScreenHeader title="Season Events" sub={`Electra · Athena · ${TEAM.season}`}/>
 
       <div className="section">
         <h2>
