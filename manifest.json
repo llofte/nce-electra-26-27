@@ -1,7 +1,7 @@
 {
-  "name": "Electrathena · NorCal Elite",
-  "short_name": "Electrathena",
-  "description": "Electrathena parent hub — NorCal Elite All-Stars",
+  "name": "ElectrAthena · NorCal Elite",
+  "short_name": "ElectrAthena",
+  "description": "ElectrAthena parent hub — NorCal Elite All-Stars",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",

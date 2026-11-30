@@ -53,7 +53,7 @@ function BrandMark() {
         <div className="tag">NorCal Elite All-Stars</div>
         <div className="name">
           <span style={{ color: 'var(--volt)' }}>Electr</span>
-          <span style={{ background:'linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>a</span>
+          <span style={{ background:'linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>A</span>
           <span style={{ color: 'var(--athena)' }}>thena</span>
         </div>
       </div>
