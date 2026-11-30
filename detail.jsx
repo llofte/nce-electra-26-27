@@ -120,8 +120,8 @@ function CompOverview({ comp }) {
     <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
       {isTwoDay ? (
         <>
-          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={`Prelims · ${comp.mat || 'Mat A'}`}/>
-          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={`Finals · ${comp.mat || 'Mat A'}`}/>
+          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat || 'Mat A'}/>
+          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat || 'Mat A'}/>
           <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
         </>
       ) : (
@@ -414,15 +414,17 @@ function ScheduleDay({ label, rows }) {
       )}
       <div className="card" style={{ padding: '4px 12px' }}>
         {rows.map((s, i) => {
-          const highlight = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS');
-          const isCall    = s.what.toLowerCase().includes('team call');
-          const accent    = highlight ? 'var(--volt)' : isCall ? 'var(--gold-soft)' : 'var(--text)';
+          const highlight  = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS');
+          const isCall     = s.what.toLowerCase().includes('team call');
+          const teamColor  = s.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+          const accent     = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text)';
+          const timeColor  = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text-dim)';
           return (
             <div key={i} style={{
               display: 'grid', gridTemplateColumns: '54px 1fr', gap: 10, alignItems: 'center',
               padding: '12px 0', borderTop: i === 0 ? 0 : '1px solid var(--line)',
             }}>
-              <div className="mono" style={{ fontSize: 15, color: highlight ? 'var(--volt)' : isCall ? 'var(--gold-soft)' : 'var(--text-dim)', fontWeight: 700 }}>{s.t}</div>
+              <div className="mono" style={{ fontSize: 15, color: timeColor, fontWeight: 700 }}>{s.t}</div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ font: '700 15px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: accent }}>{s.what}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{s.who}</div>
@@ -468,7 +470,12 @@ function CompDocs({ comp }) {
 
 // ─── Division tab ───────────────────────────────────────
 function CompDivision({ comp }) {
-  if (!comp.division) {
+  const [day, setDay] = React.useState('day1');
+
+  const hasElectra = !!comp.division;
+  const hasAthena  = !!comp.divisionAthena;
+
+  if (!hasElectra && !hasAthena) {
     return (
       <div className="section" style={{ paddingTop: 0 }}>
         <div className="card empty-mini">
@@ -477,8 +484,9 @@ function CompDivision({ comp }) {
       </div>
     );
   }
-  const hasTwoDay = comp.division.some(t => t.slot2);
-  const [day, setDay] = React.useState('day1');
+
+  const hasTwoDay = (comp.division || []).some(t => t.slot2) || (comp.divisionAthena || []).some(t => t.slot2);
+
   const parseMin = (s) => {
     if (!s) return 9999;
     const m = s.match(/^(\d+):(\d+)(am|pm)$/i);
@@ -488,19 +496,41 @@ function CompDivision({ comp }) {
     if (p === 'am' && h === 12) h = 0;
     return h * 60 + min;
   };
-  const sorted = [...comp.division].sort((a, b) => {
+
+  const sortTeams = (teams) => [...teams].sort((a, b) => {
     const ta = day === 'day2' ? parseMin(a.slot2 || a.slot) : parseMin(a.slot);
     const tb = day === 'day2' ? parseMin(b.slot2 || b.slot) : parseMin(b.slot);
     return ta - tb;
   });
+
+  const DivSection = ({ teams, label, teamCount, accentColor }) => {
+    const sorted = sortTeams(teams);
+    return (
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+          <div style={{ font: '800 18px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.08em', color: accentColor }}>{label}</div>
+          <div style={{ font: '700 13px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.16em', color: 'var(--text-faint)' }}>{teamCount} Teams</div>
+        </div>
+        <div className="card" style={{ padding: 0 }}>
+          {sorted.map((t, i) => (
+            <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
+              <div className="badge">{i + 1}</div>
+              <div className="info">
+                <div className="nm">{t.name}</div>
+                <div className="gm">{t.gym}</div>
+              </div>
+              <div className="time">{day === 'day2' ? (t.slot2 || t.slot) : t.slot}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="section" style={{ paddingTop: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <div>
-          <div style={{ font: '800 18px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--text)' }}>{TEAM.division}</div>
-          <div style={{ font: '700 14px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.16em', color: 'var(--text-faint)', marginTop: 5 }}>{comp.division.length} Teams</div>
-        </div>
-        {hasTwoDay && (
+      {hasTwoDay && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
           <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2 }}>
             {['day1', 'day2'].map(d => (
               <button key={d} onClick={() => setDay(d)} style={{
@@ -514,20 +544,14 @@ function CompDivision({ comp }) {
               </button>
             ))}
           </div>
-        )}
-      </div>
-      <div className="card" style={{ padding: 0 }}>
-        {sorted.map((t, i) => (
-          <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
-            <div className="badge">{i + 1}</div>
-            <div className="info">
-              <div className="nm">{t.name}</div>
-              <div className="gm">{t.gym}</div>
-            </div>
-            <div className="time">{day === 'day2' ? (t.slot2 || t.slot) : t.slot}</div>
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
+      {hasElectra && (
+        <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)"/>
+      )}
+      {hasAthena && (
+        <DivSection teams={comp.divisionAthena} label="L2 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)"/>
+      )}
       <div style={{ height: 24 }}/>
     </div>
   );

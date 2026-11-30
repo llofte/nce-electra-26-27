@@ -173,6 +173,8 @@ function _transformCompetitions(fields) {
       }
       if (docs)     comp.docs     = docs;
       if (division) comp.division = division;
+      const divisionAthena = _json(f.divisionAthena);
+      if (divisionAthena) comp.divisionAthena = divisionAthena;
 
       return comp;
     })
