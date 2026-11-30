@@ -108,8 +108,10 @@ function LoadingScreen() {
   return (
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'100%', paddingBottom:60 }}>
       <img src="assets/athectra.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
-      <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, color:'var(--gold)', letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8 }}>
-        Athectra
+      <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8, display:'flex', alignItems:'center' }}>
+        <span style={{ color:'var(--athena)' }}>ATH</span>
+        <span style={{ background:'linear-gradient(90deg, var(--athena) 50%, var(--volt) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>E</span>
+        <span style={{ color:'var(--volt)' }}>CTRA</span>
       </div>
       <div style={{ fontFamily:'"Barlow Condensed",sans-serif', fontWeight:800, fontSize:12, color:'var(--text-faint)', letterSpacing:'.24em', textTransform:'uppercase', marginBottom:48 }}>
         NorCal Elite All-Stars
