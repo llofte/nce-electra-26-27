@@ -609,7 +609,7 @@ h1, h2, h3, h4 { margin: 0; }
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
+  gap: 4px;
 }
 .mg-dow {
   text-align: center;
@@ -620,11 +620,12 @@ h1, h2, h3, h4 { margin: 0; }
   padding: 4px 0 6px;
 }
 .mg-cell {
-  aspect-ratio: 1;
+  aspect-ratio: unset;
+  height: 34px;
   background: var(--bg-card);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 5px 4px 4px;
+  border-radius: 7px;
+  padding: 3px 2px 3px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -641,24 +642,24 @@ h1, h2, h3, h4 { margin: 0; }
   border-color: var(--gold);
 }
 .mg-cell .mg-dn {
-  font: 400 17px/1 'Anton', sans-serif;
+  font: 400 13px/1 'Anton', sans-serif;
   color: var(--text);
   align-self: stretch;
   text-align: center;
 }
 .mg-cell.today .mg-dn { color: var(--gold-soft); }
 .mg-cell .mg-dots {
-  display: flex; gap: 2.5px;
+  display: flex; gap: 2px;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  min-height: 10px;
+  min-height: 7px;
 }
 
 /* shared dot colors (used in cells + legend) */
 .dot {
   display: inline-block;
-  width: 7px; height: 7px;
+  width: 6px; height: 6px;
   border-radius: 99px;
   background: var(--gold);
   flex-shrink: 0;
@@ -673,7 +674,7 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* Comp = 5-pt star (same bounding-box size as dots so they align) */
 .dot.comp {
-  width: 9px; height: 9px;
+  width: 7px; height: 7px;
   background: var(--gold);
   border-radius: 0;
   clip-path: polygon(50% 5%, 61.8% 38.2%, 97.5% 38.2%, 68.2% 58.8%, 79.4% 91.8%, 50% 70.6%, 20.6% 91.8%, 31.8% 58.8%, 2.5% 38.2%, 38.2% 38.2%);

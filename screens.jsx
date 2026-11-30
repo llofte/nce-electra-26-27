@@ -444,122 +444,83 @@ function MonthGrid({ month, byDate }) {
   );
 }
 
-// ─── Month agenda (week-by-week list with accordion) ──
+// ─── Month agenda (flat day list, starts from today in current month) ──
 function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
-  const firstOfMonth = new Date(month.getFullYear(), month.getMonth(), 1);
-  const lastOfMonth  = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-
-  // Walk week starts (Sun) overlapping this month
-  const weeks = [];
-  let cur = new Date(firstOfMonth);
-  cur.setDate(1 - ((firstOfMonth.getDay() + 6) % 7)); // first Monday on/before first of month
-  while (cur <= lastOfMonth) {
-    weeks.push(new Date(cur));
-    cur = new Date(cur.getTime() + 7 * 86400000);
-  }
+  const year = month.getFullYear();
+  const mon  = month.getMonth();
+  const last = new Date(year, mon + 1, 0).getDate();
+  const todayMid = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
 
   const _iso = (d) => {
-    const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${m}-${day}`;
   };
 
-  // Default open state:
-  //  - in current month: only the week containing TODAY is expanded
-  //  - in other months: all weeks expanded
-  const initOpen = React.useMemo(() => {
-    const o = {};
-    weeks.forEach((ws, wi) => {
-      const we = new Date(ws);
-      we.setDate(ws.getDate() + 7); // Monday midnight = exclusive end of Sunday
-      if (isCurrentMonth) {
-        o[wi] = TODAY >= ws && TODAY < we;
-      } else {
-        o[wi] = true;
-      }
-    });
-    return o;
-  }, [month, isCurrentMonth]);
+  // Build visible days: skip past days in current month; skip empty days (except today)
+  const rows = [];
+  for (let n = 1; n <= last; n++) {
+    const d = new Date(year, mon, n);
+    if (isCurrentMonth && d < todayMid) continue;
+    const iso = _iso(d);
+    const events = byDate[iso] || [];
+    const isToday = D.same(d, TODAY);
+    if (!events.length && !isToday) continue;
+    rows.push({ d, iso, events, isToday });
+  }
 
-  const [open, setOpen] = React.useState(initOpen);
-  const toggle = (wi) => setOpen(s => ({ ...s, [wi]: !s[wi] }));
+  if (rows.length === 0) {
+    return (
+      <div className="section" style={{ paddingTop: 14, paddingBottom: 0 }}>
+        <div className="card empty-mini">
+          {isCurrentMonth ? 'Nothing else scheduled this month.' : 'No events scheduled this month.'}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      {weeks.map((ws, wi) => {
-        const days = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(ws);
-          d.setDate(ws.getDate() + i);
-          return d;
-        });
-        const we = days[6];
-
-        // count events in this week
-        const weekEvents = days.reduce((n, d) => n + (byDate[_iso(d)]?.length || 0), 0);
-        const isOpen = !!open[wi];
-
-        return (
-          <div key={wi} className="section week-section">
-            <h2 className="week-hdr" onClick={() => toggle(wi)}>
-              <span className="title">
-                Week of {D.mon(ws)} {D.dom(ws)}
-              </span>
-              <span className="week-meta">
-                {!isOpen && weekEvents > 0 && (
-                  <span className="week-count">{weekEvents} {weekEvents === 1 ? 'event' : 'events'}</span>
-                )}
-                <Icon.Chev dir={isOpen ? 'up' : 'down'}/>
-              </span>
-            </h2>
-            <div style={{ overflow: 'hidden', maxHeight: isOpen ? 2000 : 0, transition: 'max-height 0.22s ease' }}>
-              {days.map((d, di) => {
-                const events = byDate[_iso(d)] || [];
-                const isInMonth = d.getMonth() === month.getMonth();
-                const isToday = D.same(d, TODAY);
+    <div className="section" style={{ paddingTop: 14 }}>
+      {rows.map(({ d, iso, events, isToday }) => (
+        <div key={iso} className="day-row">
+          <div className={`date ${isToday ? 'today' : ''}`}>
+            <div className="dow">{D.dow(d)}</div>
+            <div className="dom">{D.dom(d)}</div>
+            {isToday && <div style={{ font: '800 9px/1 "Barlow Condensed"', letterSpacing: '.16em', color: 'var(--gold)', textTransform: 'uppercase', marginTop: 3 }}>Today</div>}
+          </div>
+          <div className="events">
+            {events.length === 0 ? (
+              <div style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
+                <span style={{ fontStyle: 'italic', fontSize: 14, color: 'var(--text-faint)' }}>Nothing scheduled</span>
+              </div>
+            ) : events.map((e, i) => {
+              if (e.kind === 'opengym' && e.title === 'Gym Closed') {
                 return (
-                  <div key={di} className={`day-row ${events.length === 0 ? 'empty' : ''} ${!isInMonth ? 'out-of-month' : ''}`}>
-                    <div className={`date ${isToday ? 'today' : ''}`}>
-                      <div className="dow">{D.dow(d)}</div>
-                      <div className="dom">{D.dom(d)}</div>
-                    </div>
-                    <div className="events">
-                      {events.length === 0
-                        ? null
-                        : events.map((e, i) => {
-                            if (e.kind === 'opengym' && e.title === 'Gym Closed') {
-                              return (
-                                <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
-                                  <span style={{ fontStyle: 'italic', fontSize: 14 }}>
-                                    <span style={{ color: 'var(--gold-soft)' }}>— gym closed —</span>
-                                    {e.meta && <span style={{ color: 'var(--text-faint)' }}> {e.meta.toLowerCase()}</span>}
-                                  </span>
-                                </div>
-                              );
-                            }
-                            const isLinked = e.kind === 'comp' || !!e.compId;
-                            return (
-                              <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}
-                                   onClick={isLinked ? () => onTapComp(_iso(d), e.compId) : undefined}
-                                   style={{ cursor: isLinked ? 'pointer' : 'default' }}>
-                                <div className="what">
-                                  <div className="ttl">{e.title}</div>
-                                  {e.meta && <div className="meta">{e.meta}</div>}
-                                </div>
-                                {e.time && <div className="time">{e.time}</div>}
-                              </div>
-                            );
-                          })
-                      }
-                    </div>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
+                    <span style={{ fontStyle: 'italic', fontSize: 14 }}>
+                      <span style={{ color: 'var(--gold-soft)' }}>— gym closed —</span>
+                      {e.meta && <span style={{ color: 'var(--text-faint)' }}> {e.meta.toLowerCase()}</span>}
+                    </span>
                   </div>
                 );
-              })}
-            </div>
+              }
+              const isLinked = e.kind === 'comp' || !!e.compId;
+              return (
+                <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}
+                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
+                     style={{ cursor: isLinked ? 'pointer' : 'default' }}>
+                  <div className="what">
+                    <div className="ttl">{e.title}</div>
+                    {e.meta && <div className="meta">{e.meta}</div>}
+                  </div>
+                  {e.time && <div className="time">{e.time}</div>}
+                </div>
+              );
+            })}
           </div>
-        );
-      })}
-    </>
+        </div>
+      ))}
+    </div>
   );
 }
 
