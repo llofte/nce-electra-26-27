@@ -66,13 +66,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
     ? { ordShort: `${last.placement}${ord(last.placement)}`, of: last.of }
     : null;
 
-  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase);
+  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
   const seasonAvg = scoredPast.length > 0
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
   // Total performances: exclude showcase/test events, 2-day comps = 2 performances
-  const totalPerfs = past.filter(c => !c.isShowcase).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
+  const totalPerfs = past.filter(c => !c.isShowcase && !c.isTest).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
 
   // next 7 days — grouped by date (normalize to midnight so today's events are included)
   const weekByDate = (() => {
@@ -546,7 +546,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 function CompsScreen({ tweaks, onOpenComp }) {
   const allComps = getCompetitions(tweaks);
   const upcoming = allComps.filter(c => c.status === 'upcoming');
-  const past     = allComps.filter(c => c.status === 'past' && !c.isShowcase && c.score != null);
+  const past     = allComps.filter(c => c.status === 'past');
   return (
     <div className="scr">
       <ScreenHeader title="Season Events" sub={`${TEAM.team} · ${TEAM.season}`}/>
@@ -565,22 +565,37 @@ function CompsScreen({ tweaks, onOpenComp }) {
             <span className="title">Past · {past.length}</span>
             <span className="more" style={{ color: 'var(--text-faint)' }}>This season</span>
           </h2>
-          {past.map(c => (
-            <div key={c.id} className="comp-card" onClick={() => onOpenComp(c.id)}>
-              <div className="date-block">
-                <div className="mo">{D.mon(D.parse(c.date))}</div>
-                <div className="day">{D.dom(D.parse(c.date))}</div>
-              </div>
-              <div className="info">
-                <div className="name">{c.name}</div>
-                <div className="loc">
-                  <Icon.Pin s={11}/> {c.city} · <span className="mono" style={{ color: 'var(--volt)' }}>{c.score}</span> ·
-                  <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}> {c.placement === 1 ? '1st' : c.placement === 2 ? '2nd' : c.placement === 3 ? '3rd' : `${c.placement}th`}{c.of ? ` / ${c.of}` : ''}</span>
+          {past.map(c => {
+            const ord = (p) => p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`;
+            const extraStyle = c.isShowcase
+              ? { outline: '1.5px dotted rgba(212,164,41,0.4)', outlineOffset: '-1px' }
+              : c.isTest
+                ? { outline: '1.5px dotted rgba(255,255,255,0.15)', outlineOffset: '-1px' }
+                : {};
+            return (
+              <div key={c.id} className="comp-card" onClick={() => onOpenComp(c.id)} style={extraStyle}>
+                <div className="date-block">
+                  <div className="mo">{D.mon(D.parse(c.date))}</div>
+                  <div className="day">{D.dom(D.parse(c.date))}</div>
                 </div>
+                <div className="info">
+                  <div className="name">{c.name}</div>
+                  <div className="loc">
+                    <Icon.Pin s={11}/> {c.city}
+                    {c.score != null
+                      ? <> · <span className="mono" style={{ color: 'var(--volt)' }}>{c.score}</span> · <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placement)}{c.of ? ` / ${c.of}` : ''}</span></>
+                      : c.isShowcase
+                        ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>showcase</span></>
+                        : c.isTest
+                          ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>test event</span></>
+                          : null
+                    }
+                  </div>
+                </div>
+                <div className="chev"><Icon.Chev/></div>
               </div>
-              <div className="chev"><Icon.Chev/></div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
       <div style={{ height: 24 }}/>

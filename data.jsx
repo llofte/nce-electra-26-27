@@ -139,6 +139,7 @@ function _transformCompetitions(fields) {
         status:       f.status,
         hasScoresheet: f.hasScoresheet || false,
         isShowcase:    f.isShowcase    || false,
+        isTest:        f.isTest        || false,
         noTravel:      f.noTravel      || false,
       };
       if (f.placement)       comp.placement       = f.placement;
