@@ -394,9 +394,20 @@ function MonthGrid({ month, byDate }) {
         const inMonth = d.getMonth() === month.getMonth();
         const isToday = D.same(d, TODAY);
         const events = byDate[_iso(d)] || [];
-        // dedupe by kind
-        const kinds = [...new Set(events.map(e => e.kind))]
-          .sort((a, b) => (DOT_PRIORITY[a] ?? 99) - (DOT_PRIORITY[b] ?? 99));
+        // dedupe by kind; for practice, use team-specific class
+        const kinds = (() => {
+          const pEvts = events.filter(e => e.kind === 'practice');
+          const others = [...new Set(events.filter(e => e.kind !== 'practice').map(e => e.kind))];
+          if (pEvts.length) {
+            const hasE = pEvts.some(e => !e.team || e.team !== 'athena');
+            const hasA = pEvts.some(e => e.team === 'athena');
+            const cls = (hasE && hasA) ? 'practice'
+              : hasA ? 'practice practice--athena'
+              : 'practice practice--electra';
+            others.push(cls);
+          }
+          return others.sort((a, b) => (DOT_PRIORITY[a.split(' ')[0]] ?? 99) - (DOT_PRIORITY[b.split(' ')[0]] ?? 99));
+        })();
         return (
           <div key={i} className={`mg-cell${inMonth ? '' : ' out'}${isToday ? ' today' : ''}`}>
             <div className="mg-dn">{d.getDate()}</div>
