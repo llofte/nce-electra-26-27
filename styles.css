@@ -198,7 +198,7 @@ h1, h2, h3, h4 { margin: 0; }
   cursor: pointer; transition: background .18s, color .18s;
   font: 800 11px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase;
 }
-.nav button.is-active { color: var(--bg); background: var(--volt); box-shadow: 0 4px 16px rgba(214,244,61,0.35); }
+.nav button.is-active { color: var(--bg); background: var(--gold); box-shadow: 0 4px 16px rgba(212,164,41,0.35); }
 .nav button.is-active svg path,
 .nav button.is-active svg circle,
 .nav button.is-active svg rect { stroke: var(--bg); }
@@ -282,7 +282,7 @@ h1, h2, h3, h4 { margin: 0; }
 .section { padding: 18px var(--pad-x) 4px; }
 .section h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .section h2 .title { flex: 1; min-width: 0; font: 800 20px/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.section h2 .more { flex-shrink: 0; font: 700 12px/1 'Barlow Condensed', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--volt); white-space: nowrap; }
+.section h2 .more { flex-shrink: 0; font: 700 12px/1 'Barlow Condensed', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-soft); white-space: nowrap; }
 
 /* ===== schedule rows ===== */
 .day-row {
@@ -294,7 +294,7 @@ h1, h2, h3, h4 { margin: 0; }
 .day-row .date { text-align: center; }
 .day-row .date .dow { font: 800 11.5px/1 'Barlow Condensed'; letter-spacing: .2em; color: var(--text-faint); text-transform: uppercase; }
 .day-row .date .dom { font: 400 30px/1 'Anton', sans-serif; color: var(--text); margin-top: 5px; }
-.day-row .date.today .dom { color: var(--volt); }
+.day-row .date.today .dom { color: var(--gold); }
 .day-row .events { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .day-row .ev {
   position: relative;
@@ -362,12 +362,12 @@ h1, h2, h3, h4 { margin: 0; }
   margin-bottom: 10px;
 }
 .comp-card:active { transform: scale(0.99); }
-.comp-card.near { border-color: rgba(214,244,61,0.4); background: linear-gradient(135deg, rgba(214,244,61,0.06), var(--bg-card) 60%); }
+.comp-card.near { border-color: rgba(212,164,41,0.4); background: linear-gradient(135deg, rgba(212,164,41,0.06), var(--bg-card) 60%); }
 .comp-card .date-block {
   text-align: center; padding: 6px 4px; border-radius: 10px;
   background: var(--bg); border: 1px solid var(--line);
 }
-.comp-card .date-block .mo  { font: 800 11.5px/1 'Barlow Condensed'; letter-spacing: .2em; color: var(--volt); text-transform: uppercase; }
+.comp-card .date-block .mo  { font: 800 11.5px/1 'Barlow Condensed'; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; }
 .comp-card .date-block .day { font: 400 26px/1 'Anton'; color: var(--text); margin-top: 4px; }
 .comp-card .info .name { font: 800 17px/1.1 'Barlow Condensed'; letter-spacing: .04em; text-transform: uppercase; color: var(--text); }
 .comp-card .info .loc { font-size: 14px; color: var(--text-dim); margin-top: 3px; }
@@ -420,7 +420,7 @@ h1, h2, h3, h4 { margin: 0; }
   white-space: nowrap;
   min-width: 0;
 }
-.tabs button.on { background: var(--volt); color: var(--bg); }
+.tabs button.on { background: var(--gold); color: var(--bg); }
 
 /* ===== leaderboard ===== */
 .lb { width: 100%; border-collapse: collapse; font-size: 14px; }

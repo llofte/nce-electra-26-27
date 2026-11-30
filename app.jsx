@@ -49,7 +49,7 @@ function IOSInstallPrompt() {
         <div style={{ width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.18)',margin:'0 auto 20px' }}/>
         {/* Header */}
         <div style={{ display:'flex',alignItems:'center',gap:14,marginBottom:20 }}>
-          <img src="assets/electra-logo-black.png" style={{ width:48,height:48,borderRadius:12,flexShrink:0 }}/>
+          <img src="assets/athectra.png" style={{ width:48,height:48,borderRadius:12,flexShrink:0 }}/>
           <div>
             <div style={{ font:'700 17px/1.2 Manrope',color:'var(--text)' }}>Add to Home Screen</div>
             <div style={{ font:'400 13px/1.4 Manrope',color:'var(--text-dim)',marginTop:3 }}>Install for the best experience</div>
@@ -59,7 +59,7 @@ function IOSInstallPrompt() {
         <div style={{ display:'flex',flexDirection:'column',gap:14,marginBottom:22 }}>
           {steps.map((text, i) => (
             <div key={i} style={{ display:'flex',alignItems:'center',gap:14 }}>
-              <div style={{ width:28,height:28,borderRadius:99,background:'var(--volt)',display:'grid',placeItems:'center',flexShrink:0 }}>
+              <div style={{ width:28,height:28,borderRadius:99,background:'var(--gold)',display:'grid',placeItems:'center',flexShrink:0 }}>
                 <span style={{ font:'800 13px/1 "Barlow Condensed"',color:'#0a0907' }}>{i + 1}</span>
               </div>
               <div style={{ font:'400 14px/1.45 Manrope',color:'var(--text-dim)' }}>{text}</div>
@@ -88,7 +88,7 @@ function TopNav({ tab, setTab }) {
         const I = it.icon;
         const active = tab === it.id;
         return (
-          <button key={it.id} onClick={() => setTab(it.id)} style={{ flex:1, appearance:'none', border:'none', borderBottom:`2px solid ${active ? 'var(--volt)' : 'transparent'}`, background: active ? 'rgba(214,244,61,0.05)' : 'transparent', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3, color: active ? 'var(--volt)' : 'var(--text-dim)', cursor:'pointer', font:'800 11px/1 "Barlow Condensed"', letterSpacing:'.14em', textTransform:'uppercase', transition:'color .15s, background .15s', paddingBottom:2 }}>
+          <button key={it.id} onClick={() => setTab(it.id)} style={{ flex:1, appearance:'none', border:'none', borderBottom:`2px solid ${active ? 'var(--gold)' : 'transparent'}`, background: active ? 'rgba(212,164,41,0.05)' : 'transparent', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3, color: active ? 'var(--gold)' : 'var(--text-dim)', cursor:'pointer', font:'800 11px/1 "Barlow Condensed"', letterSpacing:'.14em', textTransform:'uppercase', transition:'color .15s, background .15s', paddingBottom:2 }}>
             <I s={20}/>
             <span>{it.label}</span>
           </button>
@@ -107,14 +107,14 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 function LoadingScreen() {
   return (
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'100%', paddingBottom:60 }}>
-      <img src="assets/electra-logo.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
-      <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, color:'var(--volt)', letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8 }}>
-        Electra
+      <img src="assets/athectra.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
+      <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, color:'var(--gold)', letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8 }}>
+        Athectra
       </div>
       <div style={{ fontFamily:'"Barlow Condensed",sans-serif', fontWeight:800, fontSize:12, color:'var(--text-faint)', letterSpacing:'.24em', textTransform:'uppercase', marginBottom:48 }}>
-        NorCal Elite · Level 2
+        NorCal Elite All-Stars
       </div>
-      <div className="ptr-spin" style={{ width:24, height:24, borderRadius:12, border:'2.5px solid rgba(255,254,101,0.18)', borderTopColor:'var(--volt)' }}/>
+      <div className="ptr-spin" style={{ width:24, height:24, borderRadius:12, border:'2.5px solid rgba(212,164,41,0.18)', borderTopColor:'var(--gold)' }}/>
     </div>
   );
 }

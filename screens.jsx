@@ -174,7 +174,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
               <div className="info">
                 <div className="nm">{d.name}</div>
               </div>
-              <div style={{ color: 'var(--volt)', flexShrink: 0 }}><Icon.External s={18}/></div>
+              <div style={{ color: 'var(--gold-soft)', flexShrink: 0 }}><Icon.External s={18}/></div>
             </a>
           ))}
         </div>
@@ -203,7 +203,7 @@ function CompCard({ comp, onOpen }) {
         <div className="name">{comp.name}</div>
         <div className="loc">
           <Icon.Pin s={11}/> {comp.city}
-          {days >= 0 && days <= 30 && <> · <span style={{ color: 'var(--volt)', fontWeight: 700 }}>{days === 0 ? 'TODAY' : `${days}d`}</span></>}
+          {days >= 0 && days <= 30 && <> · <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{days === 0 ? 'TODAY' : `${days}d`}</span></>}
         </div>
       </div>
       <div className="chev">

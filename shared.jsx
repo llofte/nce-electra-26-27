@@ -48,10 +48,14 @@ const LightningBolt = ({ size = 60, color = 'var(--volt)', glow = true, style })
 function BrandMark() {
   return (
     <div className="brand-mark">
-      <img src="assets/electra-logo.png" alt="Electra"/>
+      <img src="assets/norcal-logo.png" alt="NorCal Elite"/>
       <div>
         <div className="tag">NorCal Elite All-Stars</div>
-        <div className="name"><b>Electra</b> · Level 2 Senior</div>
+        <div className="name">
+          <span style={{ color: 'var(--volt)' }}>Electra</span>
+          {' · '}
+          <span style={{ color: 'var(--athena)' }}>Athena</span>
+        </div>
       </div>
     </div>
   );
