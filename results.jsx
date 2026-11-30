@@ -74,54 +74,19 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
         </div>
       )}
 
-      {/* Electra result rows */}
+      {/* Unified results — one row per comp, both teams */}
       <div className="section">
-        <h2><span className="title">⚡️ Electra Results</span><span className="more">{realPast.length} events</span></h2>
+        <h2><span className="title">Results</span><span className="more">{realPast.length} events</span></h2>
         {pastDesc.map(c => (
-          <ResultRow key={c.id} comp={c} team="electra" onOpen={() => c.hasScoresheet && onOpenScoresheet(c.id, 'electra')}/>
+          <ResultRow key={c.id} comp={c} onOpen={() => (c.hasScoresheet || !!c.scoreAthena) && onOpenScoresheet(c.id, 'electra')}/>
         ))}
       </div>
-
-      {/* Athena result rows */}
-      {(() => {
-        const athena = past.filter(c => c.scoreAthena != null);
-        if (athena.length === 0) return null;
-        const athenaDesc = [...athena].sort((a, b) => b.date.localeCompare(a.date));
-        const realAthena = athena.filter(c => !c.isTest);
-        const avgA = realAthena.length > 0 ? (realAthena.reduce((s, c) => s + c.scoreAthena, 0) / realAthena.length).toFixed(2) : null;
-        const winsA = realAthena.filter(c => c.placementAthena === 1).length;
-        const podiumA = realAthena.filter(c => c.placementAthena <= 3).length;
-        return (
-          <>
-            <div className="statrow" style={{ marginTop: 8 }}>
-              <div className="stat">
-                <div className="l">Athena Avg</div>
-                <div className="v"><b>{avgA ?? '—'}</b></div>
-              </div>
-              <div className="stat">
-                <div className="l">1st Place</div>
-                <div className="v"><b>{winsA}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> wins</span></div>
-              </div>
-              <div className="stat">
-                <div className="l">Podium</div>
-                <div className="v"><b>{podiumA}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{realAthena.length}</span></div>
-              </div>
-            </div>
-            <div className="section">
-              <h2><span className="title">🦉 Athena Results</span><span className="more">{realAthena.length} events</span></h2>
-              {athenaDesc.map(c => (
-                <ResultRow key={c.id} comp={c} team="athena" onOpen={() => onOpenScoresheet(c.id, 'athena')}/>
-              ))}
-            </div>
-          </>
-        );
-      })()}
       <div style={{ height: 24 }}/>
     </div>
   );
 }
 
-function ResultRow({ comp, team = 'electra', onOpen }) {
+function ResultRow({ comp, onOpen }) {
   const d1 = D.parse(comp.date);
   const d2 = comp.endDate ? D.parse(comp.endDate) : d1;
   const sameDay = comp.date === comp.endDate || !comp.endDate;
@@ -131,21 +96,19 @@ function ResultRow({ comp, team = 'electra', onOpen }) {
     : sameMonth
       ? `${D.mon(d1)} ${D.dom(d1)}–${D.dom(d2)}`
       : `${D.mon(d1)} ${D.dom(d1)} – ${D.mon(d2)} ${D.dom(d2)}`;
-  const place = team === 'athena' ? comp.placementAthena : comp.placement;
-  const score = team === 'athena' ? comp.scoreAthena     : comp.score;
-  const of    = team === 'athena' ? comp.ofAthena        : comp.of;
-  const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const suf = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
+  const ePlace = comp.placement;
+  const eSuf = ePlace === 1 ? 'st' : ePlace === 2 ? 'nd' : ePlace === 3 ? 'rd' : 'th';
+  const hasA = comp.scoreAthena != null;
   const extraStyle = comp.isTest ? { outline: '1.5px dotted rgba(255,255,255,0.15)', outlineOffset: '-1px' } : {};
   return (
     <div className="comp-card result-card" onClick={onOpen} style={extraStyle}>
       <div className="date-block" style={{ background: 'var(--bg)', borderColor: 'var(--line)', padding: '6px 4px' }}>
-        {place
+        {ePlace
           ? <>
-              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : accent }}>
-                {place}<sup style={{ fontSize: 15 }}>{suf}</sup>
+              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>
+                {ePlace}<sup style={{ fontSize: 15 }}>{eSuf}</sup>
               </div>
-              {of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {of}</div>}
+              {comp.of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {comp.of}</div>}
             </>
           : <div style={{ font: '800 11px/1.4 "Barlow Condensed"', letterSpacing: '.1em', color: 'var(--text-faint)', textTransform: 'uppercase', textAlign: 'center' }}>test</div>
         }
@@ -158,7 +121,12 @@ function ResultRow({ comp, team = 'electra', onOpen }) {
           {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · not scored</span>}
         </div>
       </div>
-      <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : accent }}>{score.toFixed(2)}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
+        <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>⚡️ {comp.score.toFixed(2)}</div>
+        {hasA && (
+          <div className="rr-score mono" style={{ color: 'var(--athena)' }}>🦉 {comp.scoreAthena.toFixed(2)}</div>
+        )}
+      </div>
       <div className="chev"><Icon.Chev/></div>
     </div>
   );
@@ -204,16 +172,43 @@ function ScoreSpark({ data }) {
 // SCORESHEET SCREEN — deep dive
 // ============================================================
 function ScoresheetScreen({ compId, team = 'electra', onBack }) {
-  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.[team]) || (team === 'electra' ? SCORESHEET : null);
   const comp = COMPETITIONS.find(c => c.id === compId);
+
+  // All hooks hoisted above any conditional returns
+  const [activeTeam, setActiveTeam] = React.useState(team);
+  const [view, setView] = usePersistentState(`ptr-scoresheet-${compId}`, 'leaderboard');
+
+  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.[activeTeam]) || (activeTeam === 'electra' ? SCORESHEET : null);
+
+  const hasElectraData = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || !!(typeof SCORESHEET !== 'undefined' && SCORESHEET);
+  const hasAthenaData  = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.athena) || (comp && !!comp.scoreAthena);
+  const showToggle = hasElectraData && hasAthenaData;
+
+  const teamToggle = !showToggle ? null : (
+    <div style={{ display: 'flex', margin: '0 var(--pad-x) 12px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 12, padding: 3 }}>
+      {[
+        { id: 'electra', label: '⚡️ Electra', activeBg: 'rgba(255,254,101,0.14)', color: 'var(--volt)' },
+        { id: 'athena',  label: '🦉 Athena',  activeBg: 'rgba(52,115,184,0.18)',  color: 'var(--athena)' },
+      ].map(t => (
+        <button key={t.id} onClick={() => setActiveTeam(t.id)} style={{
+          flex: 1, appearance: 'none', border: 'none', cursor: 'pointer',
+          height: 38, borderRadius: 9,
+          font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.08em', textTransform: 'uppercase',
+          background: activeTeam === t.id ? t.activeBg : 'transparent',
+          color: activeTeam === t.id ? t.color : 'var(--text-faint)',
+          transition: 'background .15s, color .15s',
+        }}>{t.label}</button>
+      ))}
+    </div>
+  );
 
   // Minimal view: comp has basic result data but no detailed scoresheet record
   if (!s && comp) {
-    const placement = team === 'athena' ? comp.placementAthena : comp.placement;
-    const score     = team === 'athena' ? comp.scoreAthena     : comp.score;
-    const of        = team === 'athena' ? comp.ofAthena        : comp.of;
-    const divLabel  = team === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Small';
-    const accent    = team === 'athena' ? 'var(--athena)'      : 'var(--volt)';
+    const placement = activeTeam === 'athena' ? comp.placementAthena : comp.placement;
+    const score     = activeTeam === 'athena' ? comp.scoreAthena     : comp.score;
+    const of        = activeTeam === 'athena' ? comp.ofAthena        : comp.of;
+    const divLabel  = activeTeam === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Medium';
+    const accent    = activeTeam === 'athena' ? 'var(--athena)'      : 'var(--volt)';
     if (!score) return null;
     const suf = placement === 1 ? 'st' : placement === 2 ? 'nd' : placement === 3 ? 'rd' : 'th';
     return (
@@ -223,8 +218,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
           sub={`${comp.city} · ${D.mon(D.parse(comp.date))} ${D.dom(D.parse(comp.date))} · ${divLabel}`}
           onBack={onBack}
         />
+        {teamToggle}
         <div style={{ margin: '0 var(--pad-x) 14px' }}>
-          <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: team === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
+          <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: activeTeam === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
             <div className="chevron-bg"/>
             <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center' }}>
               <div style={{ textAlign: 'center' }}>
@@ -250,7 +246,6 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const hasTwoDay = !!s.categories1;
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = pendingDay2 ? s.totals1 : s.totals;
-  const [view, setView] = usePersistentState(`ptr-scoresheet-${compId}`, 'leaderboard');
   const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
 
   const tabs = [
@@ -263,17 +258,19 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     <div className="scr">
       <ScreenHeader
         title={resolvedComp.name + ' · Scoresheet'}
-        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
+        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${activeTeam === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Medium'}`}
         onBack={onBack}
       />
 
+      {teamToggle}
+
       {/* big result card */}
       <div style={{ margin: '0 var(--pad-x) 14px' }}>
-        <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: team === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
+        <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: activeTeam === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
           <div className="chevron-bg"/>
           <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center' }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ font: '400 56px/1 Anton', color: team === 'athena' ? 'var(--athena)' : 'var(--volt)' }}>{activeTotals.placement}<sup style={{ fontSize: 22 }}>{activeTotals.placement === 1 ? 'st' : activeTotals.placement === 2 ? 'nd' : activeTotals.placement === 3 ? 'rd' : 'th'}</sup></div>
+              <div style={{ font: '400 56px/1 Anton', color: activeTeam === 'athena' ? 'var(--athena)' : 'var(--volt)' }}>{activeTotals.placement}<sup style={{ fontSize: 22 }}>{activeTotals.placement === 1 ? 'st' : activeTotals.placement === 2 ? 'nd' : activeTotals.placement === 3 ? 'rd' : 'th'}</sup></div>
               <div className="eyebrow" style={{ marginTop: 4 }}>of {activeTotals.of}</div>
             </div>
             <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
@@ -302,9 +299,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
         ))}
       </div>
 
-      {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={team}/>}
-      {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={team}/>}
-      {view === 'compare'     && <CompareView sheet={s} team={team}/>}
+      {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={activeTeam}/>}
+      {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam}/>}
+      {view === 'compare'     && <CompareView sheet={s} team={activeTeam}/>}
     </div>
   );
 }
@@ -469,7 +466,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
 // ─── Division leaderboard tab ──────────────────────────
 function DivisionLeaderboard({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small';
+  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Medium';
   const hasTwoDay = !!sheet.categories1;
   const pendingDay2 = !!sheet.pendingDay2;
   const dashCell = (

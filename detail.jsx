@@ -84,16 +84,6 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
           const hasE = typeof SCORESHEETS !== 'undefined' && !!SCORESHEETS[comp.id]?.electra;
           const hasA = !!comp.scoreAthena;
           if (!hasE && !hasA) return null;
-          if (hasE && hasA) return (
-            <div style={{ display: 'flex', gap: 8, marginTop: 10, position: 'relative', zIndex: 2 }}>
-              <button onClick={() => onOpenScoresheet(comp.id, 'electra')} className="btn ghost" style={{ flex: 1 }}>
-                <Icon.Trophy s={14}/> ⚡️ Scores
-              </button>
-              <button onClick={() => onOpenScoresheet(comp.id, 'athena')} className="btn ghost" style={{ flex: 1, color: 'var(--athena)', borderColor: 'rgba(52,115,184,0.4)' }}>
-                <Icon.Trophy s={14}/> 🦉 Scores
-              </button>
-            </div>
-          );
           return (
             <button onClick={() => onOpenScoresheet(comp.id, hasE ? 'electra' : 'athena')} className="btn ghost block" style={{ marginTop: 10, position: 'relative', zIndex: 2 }}>
               <Icon.Trophy s={14}/> View Scores
