@@ -155,6 +155,7 @@ function _transformCompetitions(fields) {
       if (f.performanceAthena)     comp.performanceAthena     = f.performanceAthena;
       if (f.day2PerformanceAthena) comp.day2PerformanceAthena = f.day2PerformanceAthena;
       if (f.awards)                comp.awards                = f.awards;
+      if (f.awardsAthena)          comp.awardsAthena          = f.awardsAthena;
 
       const travel        = _json(f.travel);
       const lucyItinerary = _json(f.lucyItinerary);

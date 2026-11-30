@@ -99,6 +99,7 @@ function CompOverview({ comp }) {
   const perfTimeA     = comp.performanceAthena     && new Date(comp.performanceAthena);
   const perf2TimeA    = comp.day2PerformanceAthena && new Date(comp.day2PerformanceAthena);
   const awardsTime    = comp.awards                && new Date(comp.awards);
+  const awardsTimeA   = comp.awardsAthena          && new Date(comp.awardsAthena);
   const isTwoDay      = !!comp.endDate && comp.endDate !== comp.date;
   const fmtTime = (d) => d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
   const fmtDow  = (d) => d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
@@ -115,30 +116,18 @@ function CompOverview({ comp }) {
     </div>
   );
 
-  const TimesKV = () => (perfTime || perf2Time || awardsTime || perfTimeA || perf2TimeA) ? (
+  const TimesKV = () => (perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA) ? (
     <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
       {isTwoDay ? (
         <>
           <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={`Prelims · ${comp.mat || 'Mat A'}`}/>
           <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={`Finals · ${comp.mat || 'Mat A'}`}/>
-          <div className="kv">
-            <div className="k">Awards · {fmtDow(D.parse(comp.endDate))}</div>
-            <div className="v">
-              {fmtTime(awardsTime)}
-              <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
-            </div>
-          </div>
+          <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
         </>
       ) : (
         <>
           <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
-          <div className="kv">
-            <div className="k">Awards</div>
-            <div className="v">
-              {fmtTime(awardsTime)}
-              <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
-            </div>
-          </div>
+          <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
         </>
       )}
     </div>
