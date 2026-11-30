@@ -169,6 +169,7 @@ function CompOverview({ comp }) {
     const hasItinerary = !!comp.lucyItinerary;
     const hasVarsity   = !!comp.varsityUrl;
     const varsityOnly  = hasVarsity && !hasVenue && !hasItinerary;
+    const hasTimesData = !!(perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA);
     return (
       <>
         <TimesKV/>
@@ -180,7 +181,7 @@ function CompOverview({ comp }) {
           </div>
         )}
         {comp.lucyItinerary && (
-          <div className="section" style={{ paddingTop: 0 }}>
+          <div className="section" style={{ paddingTop: hasTimesData ? 12 : 0 }}>
             <h2><span className="title">Lucy's Itinerary</span></h2>
             {comp.lucyItinerary.flights && (
               <div className="card" style={{ padding: 14 }}>
@@ -235,7 +236,7 @@ function CompOverview({ comp }) {
           </div>
         )}
         {comp.venue && (
-          <div className="section" style={{ paddingTop: hasItinerary ? 12 : 0 }}>
+          <div className="section" style={{ paddingTop: (hasItinerary || hasTimesData) ? 12 : 0 }}>
             <h2><span className="title">Venue</span></h2>
             <div className="card" style={{ padding: 14 }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -253,7 +254,7 @@ function CompOverview({ comp }) {
           </div>
         )}
         {comp.varsityUrl && (
-          <div className="section" style={{ paddingTop: varsityOnly ? 0 : 12 }}>
+          <div className="section" style={{ paddingTop: (varsityOnly && !hasTimesData) ? 0 : 12 }}>
             {!varsityOnly && <h2><span className="title">Learn More</span></h2>}
             <div className="card" style={{ padding: 14 }}>
               <a className="btn ghost block" href={comp.varsityUrl} target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
