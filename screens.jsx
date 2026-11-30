@@ -153,25 +153,53 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
           <span className="title">Next 7 Days</span>
           <span className="more" onClick={() => onTab('calendar')} style={{ cursor: 'pointer' }}>Full Calendar →</span>
         </h2>
-        <div>
-          {weekByDate.map(({ date, events }) => {
+        <div style={{ padding: '0 0 4px' }}>
+          {weekByDate.map(({ date, events: rawEvents }, ri) => {
             const d = D.parse(date);
+            const isToday = D.same(d, TODAY);
+            const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title === 'Gym Closed');
+            const events = gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
+            const eDot = (e) => {
+              if (e.kind === 'practice') return e.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+              if (e.kind === 'comp')     return 'var(--gold)';
+              if (e.kind === 'travel')   return '#b478ff';
+              if (e.kind === 'lucy')     return '#ff6db5';
+              if (e.kind === 'opengym')  return 'var(--gold)';
+              return 'rgba(255,255,255,0.3)';
+            };
+            const eTtlColor = (e) => {
+              if (e.kind === 'comp')   return 'var(--gold-soft)';
+              if (e.kind === 'travel') return '#d0acff';
+              if (e.kind === 'lucy')   return '#ffb7da';
+              return 'var(--text)';
+            };
             return (
-              <div key={date} className="day-row">
-                <div className={`date ${D.same(d, TODAY) ? 'today' : ''}`}>
-                  <div className="dow">{D.dow(d)}</div>
-                  <div className="dom">{D.dom(d)}</div>
+              <div key={date} style={{ display: 'grid', gridTemplateColumns: '40px 1fr', gap: '0 10px', padding: '7px 0', borderTop: ri === 0 ? 'none' : '1px solid var(--line)' }}>
+                <div style={{ textAlign: 'center', paddingTop: 1 }}>
+                  <div style={{ font: '800 10px/1 "Barlow Condensed"', letterSpacing: '.15em', textTransform: 'uppercase', color: isToday ? 'var(--gold)' : 'var(--text-faint)' }}>
+                    {D.dow(d)}
+                  </div>
+                  <div style={{ font: '400 20px/1 "Anton"', color: isToday ? 'var(--gold)' : 'var(--text)', marginTop: 2 }}>
+                    {D.dom(d)}
+                  </div>
+                  {isToday && <div style={{ font: '800 8px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 2 }}>Today</div>}
                 </div>
-                <div className="events">
-                  {events.map((e, i) => (
-                    <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}>
-                      <div className="what">
-                        <div className="ttl">{e.title}</div>
-                        {e.meta && <div className="meta">{e.meta}</div>}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', minWidth: 0, paddingTop: 1 }}>
+                  {events.map((e, i) => {
+                    if (e.kind === 'opengym' && e.title === 'Gym Closed') {
+                      return <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>— gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}</div>;
+                    }
+                    return (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 7, minHeight: 22 }}>
+                        <div style={{ width: 5, height: 5, borderRadius: '50%', background: eDot(e), flexShrink: 0 }}/>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</div>
+                          {e.meta && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.meta}</div>}
+                        </div>
+                        {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                       </div>
-                      <div className="time">{e.time}</div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -313,17 +341,60 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
   const canNext = activeIdx < SEASON_MONTHS.length - 1;
   const onCurrentMonth = activeIdx === todayIdx;
 
-  // Swipe left/right on the month grid to advance months
+  // Slide animation direction for the cal-page ('next' | 'prev' | null)
+  const [animDir, setAnimDir] = React.useState(null);
+  const pageRef = React.useRef(null);
+
+  // Animate the grid out, then update state to slide new month in
+  const changeMonthTo = (newIdx) => {
+    if (newIdx < 0 || newIdx >= SEASON_MONTHS.length) return;
+    const dir = newIdx > activeIdx ? 'next' : 'prev';
+    const page = pageRef.current;
+    if (page) {
+      page.style.transition = 'transform 0.16s ease-in, opacity 0.16s';
+      page.style.transform = dir === 'next' ? 'translateX(-30%)' : 'translateX(30%)';
+      page.style.opacity = '0';
+      setTimeout(() => { page.style.cssText = ''; setAnimDir(dir); setActiveIdx(newIdx); }, 160);
+    } else {
+      setAnimDir(dir); setActiveIdx(newIdx);
+    }
+  };
+
+  // Live-drag touch swipe on the month grid
   const swipeRef = React.useRef(null);
-  const handleTouchStart = (e) => { swipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const handleTouchStart = (e) => {
+    swipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const handleTouchMove = (e) => {
+    if (!swipeRef.current || !pageRef.current) return;
+    const dx = e.touches[0].clientX - swipeRef.current.x;
+    const dy = e.touches[0].clientY - swipeRef.current.y;
+    if (Math.abs(dx) > Math.abs(dy) + 5) {
+      const rubber = (!canPrev && dx > 0) || (!canNext && dx < 0);
+      const moved  = rubber ? dx * 0.15 : dx * 0.65;
+      pageRef.current.style.transform  = `translateX(${moved}px)`;
+      pageRef.current.style.transition  = 'none';
+      pageRef.current.style.opacity     = `${Math.max(0.4, 1 - Math.abs(moved) / 260)}`;
+    }
+  };
   const handleTouchEnd = (e) => {
     if (!swipeRef.current) return;
     const dx = swipeRef.current.x - e.changedTouches[0].clientX;
     const dy = swipeRef.current.y - e.changedTouches[0].clientY;
     swipeRef.current = null;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
-      if (dx > 0 && canNext) setActiveIdx(activeIdx + 1);
-      else if (dx < 0 && canPrev) setActiveIdx(activeIdx - 1);
+    const page = pageRef.current;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+      if (dx > 0 && canNext) {
+        if (page) { page.style.transition = 'transform 0.12s ease-in, opacity 0.12s'; page.style.transform = 'translateX(-45%)'; page.style.opacity = '0'; }
+        setTimeout(() => { if (page) page.style.cssText = ''; setAnimDir('next'); setActiveIdx(activeIdx + 1); }, 120);
+      } else if (dx < 0 && canPrev) {
+        if (page) { page.style.transition = 'transform 0.12s ease-in, opacity 0.12s'; page.style.transform = 'translateX(45%)'; page.style.opacity = '0'; }
+        setTimeout(() => { if (page) page.style.cssText = ''; setAnimDir('prev'); setActiveIdx(activeIdx - 1); }, 120);
+      } else {
+        if (page) { page.style.transition = 'transform 0.22s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.22s'; page.style.transform = ''; page.style.opacity = ''; }
+      }
+    } else {
+      if (page) { page.style.transition = 'transform 0.15s ease-out, opacity 0.15s'; page.style.transform = ''; page.style.opacity = ''; }
     }
   };
 
@@ -337,55 +408,50 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
     <div className="scr">
       <ScreenHeader title="Season Calendar" sub="May 2026 – May 2027"/>
 
-      {/* Month switcher */}
-      <div className="cal-monthbar">
-        <button
-          className="mb-arr"
-          onClick={() => canPrev && setActiveIdx(activeIdx - 1)}
-          aria-label="Previous month"
-          disabled={!canPrev}
-        >
-          <Icon.Chev dir="left"/>
-        </button>
-        <div className="mb-name">
-          {activeMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+      {/* Sticky: month switcher + grid + legend */}
+      <div className="cal-sticky">
+        <div className="cal-monthbar">
+          <button className="mb-arr" onClick={() => changeMonthTo(activeIdx - 1)} aria-label="Previous month" disabled={!canPrev}>
+            <Icon.Chev dir="left"/>
+          </button>
+          <div className="mb-name">
+            {activeMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          </div>
+          <button
+            className={`mb-today ${onCurrentMonth ? 'is-current' : ''}`}
+            onClick={() => changeMonthTo(todayIdx)}
+            disabled={onCurrentMonth}
+            aria-label="Jump to today"
+          >
+            Today
+          </button>
+          <button className="mb-arr" onClick={() => changeMonthTo(activeIdx + 1)} aria-label="Next month" disabled={!canNext}>
+            <Icon.Chev/>
+          </button>
         </div>
-        <button
-          className={`mb-today ${onCurrentMonth ? 'is-current' : ''}`}
-          onClick={() => setActiveIdx(todayIdx)}
-          disabled={onCurrentMonth}
-          aria-label="Jump to today"
-        >
-          Today
-        </button>
-        <button
-          className="mb-arr"
-          onClick={() => canNext && setActiveIdx(activeIdx + 1)}
-          aria-label="Next month"
-          disabled={!canNext}
-        >
-          <Icon.Chev/>
-        </button>
-      </div>
 
-      {/* Month grid */}
-      <div className="cal-track" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <div className="cal-page">
-          <MonthGrid month={activeMonth} byDate={byDate}/>
+        <div className="cal-track" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+          <div
+            className={`cal-page${animDir ? ` anim-${animDir}` : ''}`}
+            key={activeIdx}
+            ref={pageRef}
+            onAnimationEnd={() => setAnimDir(null)}
+          >
+            <MonthGrid month={activeMonth} byDate={byDate}/>
+          </div>
+        </div>
+
+        <div className="cal-legend">
+          <span><i className="dot comp"/> Comp</span>
+          <span><i className="dot practice"/> Practice</span>
+          <span><i className="dot travel"/> Travel</span>
+          <span><i className="dot opengym"/> Gym</span>
+          <span><i className="dot lucy"/> Lucy</span>
+          <span><i className="dot other"/> Other</span>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="cal-legend">
-        <span><i className="dot comp"/> Comp</span>
-        <span><i className="dot practice"/> Practice</span>
-        <span><i className="dot travel"/> Travel</span>
-        <span><i className="dot opengym"/> Gym</span>
-        <span><i className="dot lucy"/> Lucy</span>
-        <span><i className="dot other"/> Other</span>
-      </div>
-
-      {/* Week-by-week agenda for the active month (key forces remount per month) */}
+      {/* Agenda scrolls beneath the sticky grid */}
       <MonthAgenda
         key={activeIdx}
         month={activeMonth}
@@ -458,10 +524,11 @@ function MonthGrid({ month, byDate }) {
   );
 }
 
-// ─── Month agenda (compact flat list, 14-day rolling window from today) ──
+// ─── Month agenda (compact flat list) ───────────────────────────────────────
 function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
   const year = month.getFullYear();
   const mon  = month.getMonth();
+  const last = new Date(year, mon + 1, 0).getDate();
   const todayMid = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
 
   const _iso = (d) => {
@@ -470,31 +537,39 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     return `${d.getFullYear()}-${m}-${day}`;
   };
 
+  // Helper: filter events for a date — removes Athena practices on gym-closed days
+  const filterEvents = (rawEvents) => {
+    const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title === 'Gym Closed');
+    return gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
+  };
+
   const rows = [];
+  // Always show the full month
+  for (let n = 1; n <= last; n++) {
+    const d = new Date(year, mon, n);
+    const iso = _iso(d);
+    const events = filterEvents(byDate[iso] || []);
+    const isToday = D.same(d, TODAY);
+    if (!events.length && !isToday) continue;
+    rows.push({ d, iso, events, isToday, crossMonth: false });
+  }
+  // Extend into next month when < 14 days remain from today (current month only)
   if (isCurrentMonth) {
-    // Rolling 14-day window from today, crossing into next month if needed
-    for (let offset = 0; offset < 14; offset++) {
-      const d = new Date(todayMid);
-      d.setDate(todayMid.getDate() + offset);
-      const iso = _iso(d);
-      const events = byDate[iso] || [];
-      const isToday = offset === 0;
-      const crossMonth = d.getMonth() !== mon;
-      if (!events.length && !isToday) continue;
-      rows.push({ d, iso, events, isToday, crossMonth });
-    }
-  } else {
-    const last = new Date(year, mon + 1, 0).getDate();
-    for (let n = 1; n <= last; n++) {
-      const d = new Date(year, mon, n);
-      const iso = _iso(d);
-      const events = byDate[iso] || [];
-      if (!events.length) continue;
-      rows.push({ d, iso, events, isToday: false, crossMonth: false });
+    const daysLeft = last - TODAY.getDate(); // days after today in this month
+    if (daysLeft < 13) {
+      for (let offset = daysLeft + 1; offset < 14; offset++) {
+        const d = new Date(todayMid);
+        d.setDate(todayMid.getDate() + offset);
+        if (d.getMonth() === mon) continue;
+        const iso = _iso(d);
+        const events = filterEvents(byDate[iso] || []);
+        if (!events.length) continue;
+        rows.push({ d, iso, events, isToday: false, crossMonth: true });
+      }
     }
   }
 
-  // Pre-mark first cross-month row so we can render a month separator
+  // Pre-mark first cross-month row for a separator header
   let crossSeen = false;
   const markedRows = rows.map(row => {
     const showSep = row.crossMonth && !crossSeen;
@@ -502,12 +577,20 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     return { ...row, showSep };
   });
 
+  // Auto-scroll to today on mount
+  const todayRef = React.useRef(null);
+  React.useEffect(() => {
+    if (todayRef.current) {
+      requestAnimationFrame(() => {
+        todayRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+    }
+  }, []);
+
   if (markedRows.length === 0) {
     return (
       <div style={{ padding: '10px var(--pad-x) 0' }}>
-        <div className="card empty-mini">
-          {isCurrentMonth ? 'Nothing else this month.' : 'No events this month.'}
-        </div>
+        <div className="card empty-mini">No events this month.</div>
       </div>
     );
   }
@@ -531,7 +614,6 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     <div style={{ padding: '6px var(--pad-x) 0' }}>
       {markedRows.map(({ d, iso, events, isToday, crossMonth, showSep }, ri) => (
         <React.Fragment key={iso}>
-          {/* Month separator when first crossing into next month */}
           {showSep && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0 6px' }}>
               <div style={{ flex: 1, height: 1, background: 'rgba(212,164,41,0.25)' }}/>
@@ -542,14 +624,17 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
             </div>
           )}
 
-          {/* Day row */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '40px 1fr',
-            gap: '0 10px',
-            padding: '7px 0',
-            borderTop: (ri === 0 || showSep) ? 'none' : '1px solid var(--line)',
-          }}>
+          <div
+            ref={isToday ? todayRef : undefined}
+            style={{
+              scrollMarginTop: 320,
+              display: 'grid',
+              gridTemplateColumns: '40px 1fr',
+              gap: '0 10px',
+              padding: '7px 0',
+              borderTop: (ri === 0 || showSep) ? 'none' : '1px solid var(--line)',
+            }}
+          >
             {/* Date column */}
             <div style={{ textAlign: 'center', paddingTop: 1 }}>
               <div style={{ font: '800 10px/1 "Barlow Condensed"', letterSpacing: '.15em', textTransform: 'uppercase', color: isToday ? 'var(--gold)' : 'var(--text-faint)' }}>

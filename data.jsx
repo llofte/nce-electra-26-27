@@ -86,8 +86,8 @@ function _buildSchedule(competitions, airtableEvents) {
     }
   });
 
-  // Auto-generate Athena practices: Tue (2) and Thu (4), 7–9 PM, full season
-  const _athenaStart = new Date('2026-09-01T00:00:00');
+  // Auto-generate Athena practices: Tue (2) and Thu (4), 7–9 PM — Lucy joined Nov 29
+  const _athenaStart = new Date('2026-11-29T00:00:00');
   const _athenaEnd   = new Date('2027-05-24T00:00:00');
   for (let d = new Date(_athenaStart); d <= _athenaEnd; d.setDate(d.getDate() + 1)) {
     const dow = d.getDay();
@@ -98,6 +98,9 @@ function _buildSchedule(competitions, airtableEvents) {
       }
     }
   }
+  // Nov 29 added practices (Saturday — Lucy's first Athena session)
+  filtered.push({ date: '2026-11-29', kind: 'practice', title: 'Added Practice', time: '3 – 5pm', team: 'athena' });
+  filtered.push({ date: '2026-11-29', kind: 'practice', title: 'Added Practice', time: '7 – 9pm' });
 
   // travel before comp (drives/flights announced before comp block on the same day)
   const kindOrder = { travel: 0, comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
