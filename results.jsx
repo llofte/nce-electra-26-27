@@ -74,19 +74,54 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
         </div>
       )}
 
-      {/* result rows */}
+      {/* Electra result rows */}
       <div className="section">
-        <h2><span className="title">Comp Results</span><span className="more">{realPast.length} events</span></h2>
+        <h2><span className="title">⚡️ Electra Results</span><span className="more">{realPast.length} events</span></h2>
         {pastDesc.map(c => (
-          <ResultRow key={c.id} comp={c} onOpen={() => c.hasScoresheet && onOpenScoresheet(c.id)}/>
+          <ResultRow key={c.id} comp={c} team="electra" onOpen={() => c.hasScoresheet && onOpenScoresheet(c.id, 'electra')}/>
         ))}
       </div>
+
+      {/* Athena result rows */}
+      {(() => {
+        const athena = past.filter(c => c.scoreAthena != null);
+        if (athena.length === 0) return null;
+        const athenaDesc = [...athena].sort((a, b) => b.date.localeCompare(a.date));
+        const realAthena = athena.filter(c => !c.isTest);
+        const avgA = realAthena.length > 0 ? (realAthena.reduce((s, c) => s + c.scoreAthena, 0) / realAthena.length).toFixed(2) : null;
+        const winsA = realAthena.filter(c => c.placementAthena === 1).length;
+        const podiumA = realAthena.filter(c => c.placementAthena <= 3).length;
+        return (
+          <>
+            <div className="statrow" style={{ marginTop: 8 }}>
+              <div className="stat">
+                <div className="l">Athena Avg</div>
+                <div className="v"><b>{avgA ?? '—'}</b></div>
+              </div>
+              <div className="stat">
+                <div className="l">1st Place</div>
+                <div className="v"><b>{winsA}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> wins</span></div>
+              </div>
+              <div className="stat">
+                <div className="l">Podium</div>
+                <div className="v"><b>{podiumA}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{realAthena.length}</span></div>
+              </div>
+            </div>
+            <div className="section">
+              <h2><span className="title">🦉 Athena Results</span><span className="more">{realAthena.length} events</span></h2>
+              {athenaDesc.map(c => (
+                <ResultRow key={c.id} comp={c} team="athena" onOpen={() => onOpenScoresheet(c.id, 'athena')}/>
+              ))}
+            </div>
+          </>
+        );
+      })()}
       <div style={{ height: 24 }}/>
     </div>
   );
 }
 
-function ResultRow({ comp, onOpen }) {
+function ResultRow({ comp, team = 'electra', onOpen }) {
   const d1 = D.parse(comp.date);
   const d2 = comp.endDate ? D.parse(comp.endDate) : d1;
   const sameDay = comp.date === comp.endDate || !comp.endDate;
@@ -96,7 +131,10 @@ function ResultRow({ comp, onOpen }) {
     : sameMonth
       ? `${D.mon(d1)} ${D.dom(d1)}–${D.dom(d2)}`
       : `${D.mon(d1)} ${D.dom(d1)} – ${D.mon(d2)} ${D.dom(d2)}`;
-  const place = comp.placement;
+  const place = team === 'athena' ? comp.placementAthena : comp.placement;
+  const score = team === 'athena' ? comp.scoreAthena     : comp.score;
+  const of    = team === 'athena' ? comp.ofAthena        : comp.of;
+  const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
   const suf = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
   const extraStyle = comp.isTest ? { outline: '1.5px dotted rgba(255,255,255,0.15)', outlineOffset: '-1px' } : {};
   return (
@@ -104,10 +142,10 @@ function ResultRow({ comp, onOpen }) {
       <div className="date-block" style={{ background: 'var(--bg)', borderColor: 'var(--line)', padding: '6px 4px' }}>
         {place
           ? <>
-              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>
+              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : accent }}>
                 {place}<sup style={{ fontSize: 15 }}>{suf}</sup>
               </div>
-              {comp.of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {comp.of}</div>}
+              {of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {of}</div>}
             </>
           : <div style={{ font: '800 11px/1.4 "Barlow Condensed"', letterSpacing: '.1em', color: 'var(--text-faint)', textTransform: 'uppercase', textAlign: 'center' }}>test</div>
         }
@@ -120,7 +158,7 @@ function ResultRow({ comp, onOpen }) {
           {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · not scored</span>}
         </div>
       </div>
-      <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>{comp.score.toFixed(2)}</div>
+      <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : accent }}>{score.toFixed(2)}</div>
       <div className="chev"><Icon.Chev/></div>
     </div>
   );
@@ -167,6 +205,47 @@ function ScoreSpark({ data }) {
 // ============================================================
 function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.[team]) || (team === 'electra' ? SCORESHEET : null);
+  const comp = COMPETITIONS.find(c => c.id === compId);
+
+  // Minimal view: comp has basic result data but no detailed scoresheet record
+  if (!s && comp) {
+    const placement = team === 'athena' ? comp.placementAthena : comp.placement;
+    const score     = team === 'athena' ? comp.scoreAthena     : comp.score;
+    const of        = team === 'athena' ? comp.ofAthena        : comp.of;
+    const divLabel  = team === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Small';
+    const accent    = team === 'athena' ? 'var(--athena)'      : 'var(--volt)';
+    if (!score) return null;
+    const suf = placement === 1 ? 'st' : placement === 2 ? 'nd' : placement === 3 ? 'rd' : 'th';
+    return (
+      <div className="scr">
+        <ScreenHeader
+          title={comp.name + ' · Scores'}
+          sub={`${comp.city} · ${D.mon(D.parse(comp.date))} ${D.dom(D.parse(comp.date))} · ${divLabel}`}
+          onBack={onBack}
+        />
+        <div style={{ margin: '0 var(--pad-x) 14px' }}>
+          <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: team === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
+            <div className="chevron-bg"/>
+            <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center' }}>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ font: '400 56px/1 Anton', color: accent }}>{placement}<sup style={{ fontSize: 22 }}>{suf}</sup></div>
+                {of && <div className="eyebrow" style={{ marginTop: 4 }}>of {of}</div>}
+              </div>
+              <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
+                <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>Event Score</div>
+                <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{score.toFixed(2)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style={{ padding: '0 var(--pad-x)', textAlign: 'center', color: 'var(--text-faint)', fontSize: 13 }}>
+          Detailed scoresheet coming soon.
+        </div>
+        <div style={{ height: 24 }}/>
+      </div>
+    );
+  }
+
   if (!s) return null;
   const hasTwoDay = !!s.categories1;
   const pendingDay2 = !!s.pendingDay2;

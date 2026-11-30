@@ -82,7 +82,7 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
         </div>
         {onOpenScoresheet && (() => {
           const hasE = typeof SCORESHEETS !== 'undefined' && !!SCORESHEETS[comp.id]?.electra;
-          const hasA = typeof SCORESHEETS !== 'undefined' && !!SCORESHEETS[comp.id]?.athena;
+          const hasA = !!comp.scoreAthena;
           if (!hasE && !hasA) return null;
           if (hasE && hasA) return (
             <div style={{ display: 'flex', gap: 8, marginTop: 10, position: 'relative', zIndex: 2 }}>
