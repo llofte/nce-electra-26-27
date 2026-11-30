@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cheer-dev",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3456", "--directory", "/Users/llofte/Desktop/Cheer Dashboard/Electra 2026-2027"],
+      "port": 3456
+    }
+  ]
+}
