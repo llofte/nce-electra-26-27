@@ -99,11 +99,16 @@ body[data-mobile="1"] .app {
   flex: 1;
   height: 100dvh;
 }
-body[data-mobile="1"] .scroll {
+body[data-mobile="1"] .app {
+  /* push the entire scroll container below the status bar */
   padding-top: max(20px, env(safe-area-inset-top));
 }
+body[data-mobile="1"] .scroll {
+  padding-top: 0; /* handled by .app now */
+}
 body[data-mobile="1"] {
-  --safe-top: max(20px, env(safe-area-inset-top));
+  /* scroll port starts right at the status bar edge, so top:0 is correct */
+  --safe-top: 0px;
 }
 
 /* Wrap that scales the iOS device down to fit smaller viewports */
