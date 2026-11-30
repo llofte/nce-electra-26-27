@@ -271,7 +271,7 @@ function App() {
     }
     setRoute(r => ({ ...r, screen: 'compDetail', id }));
   };
-  const openScore = (id) => setRoute(r => ({ ...r, prevScreen: r.screen || null, screen: 'scoresheet', id }));
+  const openScore = (id, team = 'electra') => setRoute(r => ({ ...r, prevScreen: r.screen || null, screen: 'scoresheet', id, team }));
   const back      = ()   => setRoute(r => r.prevScreen ? { tab: r.tab, screen: r.prevScreen, id: r.id } : { tab: r.tab });
 
   // What screen to render
@@ -281,7 +281,7 @@ function App() {
   } else if (route.screen === 'compDetail') {
     body = <CompDetail compId={route.id} onBack={back} onOpenScoresheet={openScore}/>;
   } else if (route.screen === 'scoresheet') {
-    body = <ScoresheetScreen compId={route.id} onBack={back}/>;
+    body = <ScoresheetScreen compId={route.id} team={route.team || 'electra'} onBack={back}/>;
   } else if (route.tab === 'home') {
     body = <HomeScreen tweaks={t} onOpenComp={openComp} onTab={goTab}/>;
   } else if (route.tab === 'calendar') {

@@ -165,8 +165,9 @@ function ScoreSpark({ data }) {
 // ============================================================
 // SCORESHEET SCREEN — deep dive
 // ============================================================
-function ScoresheetScreen({ compId, onBack }) {
-  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || SCORESHEET;
+function ScoresheetScreen({ compId, team = 'electra', onBack }) {
+  const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.[team]) || (team === 'electra' ? SCORESHEET : null);
+  if (!s) return null;
   const hasTwoDay = !!s.categories1;
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = pendingDay2 ? s.totals1 : s.totals;
@@ -183,17 +184,17 @@ function ScoresheetScreen({ compId, onBack }) {
     <div className="scr">
       <ScreenHeader
         title={comp.name + ' · Scoresheet'}
-        sub={`${comp.city} · ${D.mon(D.parse(comp.date))} ${D.dom(D.parse(comp.date))} · L2 Senior Small`}
+        sub={`${comp.city} · ${D.mon(D.parse(comp.date))} ${D.dom(D.parse(comp.date))} · ${team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
         onBack={onBack}
       />
 
       {/* big result card */}
       <div style={{ margin: '0 var(--pad-x) 14px' }}>
-        <div className="card tint-volt grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden' }}>
+        <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: team === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
           <div className="chevron-bg"/>
           <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center' }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ font: '400 56px/1 Anton', color: 'var(--volt)' }}>{activeTotals.placement}<sup style={{ fontSize: 22 }}>{activeTotals.placement === 1 ? 'st' : activeTotals.placement === 2 ? 'nd' : activeTotals.placement === 3 ? 'rd' : 'th'}</sup></div>
+              <div style={{ font: '400 56px/1 Anton', color: team === 'athena' ? 'var(--athena)' : 'var(--volt)' }}>{activeTotals.placement}<sup style={{ fontSize: 22 }}>{activeTotals.placement === 1 ? 'st' : activeTotals.placement === 2 ? 'nd' : activeTotals.placement === 3 ? 'rd' : 'th'}</sup></div>
               <div className="eyebrow" style={{ marginTop: 4 }}>of {activeTotals.of}</div>
             </div>
             <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
@@ -222,15 +223,16 @@ function ScoresheetScreen({ compId, onBack }) {
         ))}
       </div>
 
-      {view === 'breakdown'   && <ScoreBreakdown sheet={s}/>}
-      {view === 'leaderboard' && <DivisionLeaderboard sheet={s}/>}
-      {view === 'compare'     && <CompareView sheet={s}/>}
+      {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={team}/>}
+      {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={team}/>}
+      {view === 'compare'     && <CompareView sheet={s} team={team}/>}
     </div>
   );
 }
 
 // ─── Breakdown tab ──────────────────────────────────────
-function ScoreBreakdown({ sheet }) {
+function ScoreBreakdown({ sheet, team = 'electra' }) {
+  const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
   const hasTwoDay = !!sheet.categories1;
   const pendingDay2 = !!sheet.pendingDay2;
   const [day, setDay] = React.useState(hasTwoDay ? 'day1' : 'day2');
@@ -264,7 +266,7 @@ function ScoreBreakdown({ sheet }) {
         return (
           <div key={group.label} style={{ marginTop: gi > 0 ? 20 : 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px var(--pad-x) 10px' }}>
-              <div style={{ width: 3, alignSelf: 'stretch', background: 'var(--volt)', borderRadius: 2, flexShrink: 0 }}/>
+              <div style={{ width: 3, alignSelf: 'stretch', background: accent, borderRadius: 2, flexShrink: 0 }}/>
               <div style={{ font: '400 24px/1 Anton', letterSpacing: '.02em', textTransform: 'uppercase', color: 'var(--text)' }}>{group.label}</div>
             </div>
             <div className="score-grid">
@@ -286,7 +288,7 @@ function ScoreBreakdown({ sheet }) {
                     <div></div>
                     <div>
                       <div className="cat-score">
-                        <span style={{ color: 'var(--volt)' }}>{score.toFixed(2)}</span>
+                        <span style={{ color: accent }}>{score.toFixed(2)}</span>
                         <span className="cat-of"> /{c.of}</span>
                       </div>
                     </div>
@@ -386,7 +388,9 @@ function ScoreBreakdown({ sheet }) {
 }
 
 // ─── Division leaderboard tab ──────────────────────────
-function DivisionLeaderboard({ sheet }) {
+function DivisionLeaderboard({ sheet, team = 'electra' }) {
+  const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small';
   const hasTwoDay = !!sheet.categories1;
   const pendingDay2 = !!sheet.pendingDay2;
   const dashCell = (
@@ -397,7 +401,7 @@ function DivisionLeaderboard({ sheet }) {
   );
   return (
     <div style={{ padding: '0 var(--pad-x) 8px' }}>
-      <div className="eyebrow" style={{ marginBottom: 8 }}>L2 Senior Small · {sheet.leaderboard.length} teams</div>
+      <div className="eyebrow" style={{ marginBottom: 8 }}>{divLabel} · {sheet.leaderboard.length} teams</div>
       <div className="card" style={{ padding: '4px 0' }}>
         <table className="lb" style={{ fontSize: 14 }}>
           <thead>
@@ -423,7 +427,7 @@ function DivisionLeaderboard({ sheet }) {
                   </td>
                   {hasTwoDay && (
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div className="mono" style={{ fontSize: 14, color: t.us ? 'var(--volt)' : 'var(--text-dim)' }}>{t.score1.toFixed(2)}</div>
+                      <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{t.score1.toFixed(2)}</div>
                       <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         {t.deductions1 > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions1.toFixed(2)}</span>}
                       </div>
@@ -439,7 +443,7 @@ function DivisionLeaderboard({ sheet }) {
                   )}
                   {pendingDay2 ? dashCell :
                     <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
-                      <div className="score" style={{ color: t.us ? 'var(--volt)' : 'var(--text)' }}>{t.score.toFixed(2)}</div>
+                      <div className="score" style={{ color: t.us ? accent : 'var(--text)' }}>{t.score.toFixed(2)}</div>
                       {hasTwoDay
                         ? <div style={{ height: 12 }}/>
                         : t.deductions > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions.toFixed(2)}</div>
@@ -458,7 +462,9 @@ function DivisionLeaderboard({ sheet }) {
 }
 
 // ─── Compare view (us vs picked competitor) ───────────
-function CompareView({ sheet }) {
+function CompareView({ sheet, team = 'electra' }) {
+  const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+  const teamLabel = team === 'athena' ? 'Athena' : 'Electra';
   const us = sheet.leaderboard.find(t => t.us);
   const others = sheet.leaderboard.filter(t => !t.us);
   const [pickId, setPick] = React.useState(others[0].name);
@@ -497,7 +503,7 @@ function CompareView({ sheet }) {
       <div className="cmp-grid">
         <div className="cmp us">
           <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{us.rank}</div>
-          <div className="nm">Electra</div>
+          <div className="nm">{teamLabel}</div>
           <div className="sc mono">{us.score.toFixed(2)}</div>
         </div>
         <div className="cmp">
@@ -512,7 +518,7 @@ function CompareView({ sheet }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ font: '800 20px/1 "Barlow Condensed"', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text)' }}>
             By Category
-            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--volt)', marginLeft: 8 }}>vs {them.name}</span>
+            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: accent, marginLeft: 8 }}>vs {them.name}</span>
           </div>
           {hasTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
@@ -529,12 +535,12 @@ function CompareView({ sheet }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: 0 }}>
             {/* Electra side */}
             <div style={{ paddingRight: 12 }}>
-              <div style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--volt)', marginBottom: 7 }}>Electra</div>
+              <div style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent, marginBottom: 7 }}>{teamLabel}</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }}>
                 {[['RS', dayTotals.raw.toFixed(2)], ['DED', dayTotals.deductions === 0 ? '0' : '−' + dayTotals.deductions.toFixed(2)], ['PS', dayTotals.final.toFixed(2)]].map(([lbl, val]) => (
                   <div key={lbl}>
-                    <div style={{ font: '700 10px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--volt)', opacity: 0.6 }}>{lbl}</div>
-                    <div className="mono" style={{ fontSize: 15, fontWeight: 700, color: 'var(--volt)', marginTop: 2 }}>{val}</div>
+                    <div style={{ font: '700 10px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: accent, opacity: 0.6 }}>{lbl}</div>
+                    <div className="mono" style={{ fontSize: 15, fontWeight: 700, color: accent, marginTop: 2 }}>{val}</div>
                   </div>
                 ))}
               </div>
@@ -576,37 +582,37 @@ function CompareView({ sheet }) {
               <div key={c.id} style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div style={{ font: '700 14px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.04em' }}>{c.name}</div>
-                  <div className="mono" style={{ fontSize: 13, color: better ? 'var(--volt)' : '#ff8484' }}>
+                  <div className="mono" style={{ fontSize: 13, color: better ? accent : '#ff8484' }}>
                     {better ? '+' : ''}{(ours - theirs).toFixed(2)}
                   </div>
                 </div>
                 {/* Electra bar — single solid */}
                 <div style={{ display: 'grid', gridTemplateColumns: '36px 1fr 36px', gap: 6, alignItems: 'center', marginTop: 6 }}>
-                  <div className="mono" style={{ fontSize: 13, color: 'var(--volt)', fontWeight: 700 }}>{ours.toFixed(2)}</div>
+                  <div className="mono" style={{ fontSize: 13, color: accent, fontWeight: 700 }}>{ours.toFixed(2)}</div>
                   <div style={{ height: 5, background: 'rgba(255,255,255,0.06)', borderRadius: 99, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: oursPct + '%', background: 'var(--volt)', borderRadius: 99 }}/>
+                    <div style={{ height: '100%', width: oursPct + '%', background: accent, borderRadius: 99 }}/>
                   </div>
                   <div className="mono" style={{ fontSize: 12.5, color: 'var(--text-faint)', textAlign: 'right' }}>/{c.of}</div>
                 </div>
                 {/* Electra legend */}
                 {(c.e || c.dod) && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 3, paddingLeft: 42, alignItems: 'center' }}>
-                    <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--volt)' }}>
-                      D <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--volt)', fontWeight: 700 }}>{c.d.toFixed(2)}</b>
+                    <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
+                      D <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.d.toFixed(2)}</b>
                     </span>
                     {c.e && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--volt)' }}>
-                        E <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--volt)', fontWeight: 700 }}>{c.e.toFixed(2)}</b>
+                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
+                        E <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.e.toFixed(2)}</b>
                       </span>
                     )}
                     {c.dod && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--volt)' }}>
-                        DOD <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--volt)', fontWeight: 700 }}>{c.dod.score.toFixed(2)}</b>
+                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
+                        DOD <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.dod.score.toFixed(2)}</b>
                       </span>
                     )}
                     {c.max && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--volt)' }}>
-                        MAX <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--volt)', fontWeight: 700 }}>{c.max.score.toFixed(2)}</b>
+                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
+                        MAX <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.max.score.toFixed(2)}</b>
                       </span>
                     )}
                   </div>
