@@ -62,8 +62,9 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
   // Last result block
   const last = past[0];
   const ord = (p) => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
-  const lastPlace = last && last.placement
-    ? { ordShort: `${last.placement}${ord(last.placement)}`, of: last.of }
+  const lastE = past.find(c => c.placement != null);
+  const lastPlace = lastE
+    ? { ordShort: `${lastE.placement}${ord(lastE.placement)}`, of: lastE.of }
     : null;
 
   const scoredPast = past.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
@@ -120,12 +121,12 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
             <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--volt)', marginBottom: 8 }}>⚡️ Electra</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
               <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-                <div className="l">Recent</div>
-                <div className="v">{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastPlace.of}</span></> : '—'}</div>
+                <div className="l" style={{ font: '800 min(11px,3.5vw)/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>Recent</div>
+                <div className="v" style={{ font: '400 24px/1 Anton', color: 'var(--volt)', marginTop: 6 }}>{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastPlace.of}</span></> : '—'}</div>
               </div>
               <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-                <div className="l">Avg</div>
-                <div className="v">{seasonAvg ?? '—'}</div>
+                <div className="l" style={{ font: '800 min(11px,3.5vw)/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>Average</div>
+                <div className="v" style={{ font: '400 24px/1 Anton', color: 'var(--volt)', marginTop: 6 }}>{seasonAvg ?? '—'}</div>
               </div>
             </div>
           </div>
@@ -134,12 +135,12 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
             <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--athena)', marginBottom: 8 }}>🦉 Athena</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
               <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-                <div className="l">Recent</div>
-                <div className="v">{lastA?.placementAthena ? <><b>{lastA.placementAthena}{ord(lastA.placementAthena)}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastA.ofAthena || 8}</span></> : '—'}</div>
+                <div className="l" style={{ font: '800 min(11px,3.5vw)/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>Recent</div>
+                <div className="v" style={{ font: '400 24px/1 Anton', color: 'var(--athena)', marginTop: 6 }}>{lastA?.placementAthena ? <><b>{lastA.placementAthena}{ord(lastA.placementAthena)}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}> /{lastA.ofAthena || 8}</span></> : '—'}</div>
               </div>
               <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-                <div className="l">Avg</div>
-                <div className="v">{seasonAvgA ?? '—'}</div>
+                <div className="l" style={{ font: '800 min(11px,3.5vw)/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>Average</div>
+                <div className="v" style={{ font: '400 24px/1 Anton', color: 'var(--athena)', marginTop: 6 }}>{seasonAvgA ?? '—'}</div>
               </div>
             </div>
           </div>

@@ -110,8 +110,8 @@ function ResultRow({ comp, onOpen }) {
   const suf = p => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
 
   return (
-    <div className="comp-card result-card" onClick={onOpen} style={{ ...extraStyle, gridTemplateColumns: '56px 1fr auto', alignItems: 'start' }}>
-      <div className="date-block" style={{ marginTop: 4 }}>
+    <div className="comp-card result-card" onClick={onOpen} style={{ ...extraStyle, gridTemplateColumns: '56px 1fr auto', alignItems: 'center' }}>
+      <div className="date-block">
         <div className="mo">{D.mon(d1)}</div>
         <div className="day">{D.dom(d1)}</div>
       </div>
@@ -141,7 +141,7 @@ function ResultRow({ comp, onOpen }) {
           )}
         </div>
       </div>
-      <div className="chev" style={{ marginTop: 4 }}><Icon.Chev/></div>
+      <div className="chev"><Icon.Chev/></div>
     </div>
   );
 }
@@ -591,7 +591,7 @@ function CompareView({ sheet, team = 'electra' }) {
       </div>
 
       <div className="cmp-grid">
-        <div className="cmp us">
+        <div className="cmp us" style={team === 'athena' ? { borderColor: 'rgba(52,115,184,0.4)', background: 'linear-gradient(160deg, rgba(52,115,184,0.07), #1c180f)' } : {}}>
           <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{us.rank}</div>
           <div className="nm">{teamLabel}</div>
           <div className="sc mono" style={{ color: accent }}>{us.score.toFixed(2)}</div>
