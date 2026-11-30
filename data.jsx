@@ -136,8 +136,8 @@ function _buildSchedule(competitions, gcalEvents) {
     else events.push(e);
   });
 
-  // Drop any practice that falls on an explicitly cancelled date
-  const filtered = events.filter(e => !(e.kind === 'practice' && cancelledDates.has(e.date)));
+  // Drop hidden events (GCal-only, e.g. comp multi-day blocks, performance times) and cancelled practices
+  const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'practice' && cancelledDates.has(e.date)));
 
   // Build set of "gym closed" dates to suppress Athena auto-gen (expand multi-day events)
   const closedDates = new Set();

@@ -188,7 +188,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                         <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</div>
-                          {(() => { const sub = e.meta || (e.location && e.location.split('\n')[0]); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                          {(() => { const sub = e.meta || (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
                         </div>
                         {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                       </div>
@@ -660,7 +660,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                       <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {e.title}
                       </div>
-                      {(() => { const sub = e.meta || (e.location && e.location.split('\n')[0]); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                      {(() => { const sub = e.meta || (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
                     </div>
                     {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                   </div>
