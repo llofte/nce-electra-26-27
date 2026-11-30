@@ -28,6 +28,10 @@
   --volt-glow:   #ffff8f;
   --volt-deep:   #c8c700;
 
+  /* Athena team */
+  --athena:      #3473b8;
+  --athena-glow: rgba(52,115,184,0.45);
+
   /* signals */
   --good:        #4ed28a;
   --warn:        #ffb145;
@@ -308,16 +312,21 @@ h1, h2, h3, h4 { margin: 0; }
   background: var(--gold); /* default = gold */
 }
 
-/* Practice — team color, no gradient/border treatment */
+/* Practice — Electra (volt) */
 .day-row .ev.practice::before { background: var(--volt); box-shadow: 0 0 8px rgba(214,244,61,0.45); }
+/* Practice — Athena (blue) */
+.day-row .ev.practice.athena::before { background: var(--athena); box-shadow: 0 0 8px var(--athena-glow); }
 
 /* Comp — team color + full outline + glow */
 .day-row .ev.comp::before { background: var(--volt); box-shadow: 0 0 10px rgba(214,244,61,0.7); }
 .day-row .ev.comp { background: linear-gradient(90deg, rgba(214,244,61,0.10), var(--bg-card) 60%); border-color: rgba(214,244,61,0.28); }
 .day-row .ev.comp .what .ttl { color: var(--volt); }
 
-/* Open gym — blue left bar only, no outline */
-.day-row .ev.opengym::before { background: #5dafff; box-shadow: 0 0 8px rgba(93,175,255,0.45); }
+/* Open gym — gold left bar only, no outline */
+.day-row .ev.opengym::before { background: var(--gold); box-shadow: 0 0 8px rgba(212,164,41,0.45); }
+
+/* Other — muted gray */
+.day-row .ev.other::before { background: #707070; box-shadow: none; }
 
 /* Travel — purple + outline */
 .day-row .ev.travel::before { background: #b478ff; box-shadow: 0 0 10px rgba(180,120,255,0.55); }
@@ -653,11 +662,11 @@ h1, h2, h3, h4 { margin: 0; }
   background: var(--gold);
   flex-shrink: 0;
 }
-.dot.practice { background: var(--volt); }
-.dot.opengym  { background: #5dafff; }
+.dot.practice { background: linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%); }
+.dot.opengym  { background: var(--gold); }
 .dot.travel   { background: #b478ff; }
 .dot.lucy     { background: #ff6db5; }
-.dot.other    { background: var(--gold); }
+.dot.other    { background: #707070; }
 
 /* Comp = 5-pt star (same bounding-box size as dots so they align) */
 .dot.comp {

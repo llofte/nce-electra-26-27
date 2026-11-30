@@ -86,7 +86,21 @@ function _buildSchedule(competitions, airtableEvents) {
     }
   });
 
-  const kindOrder = { comp: 0, practice: 1, lucy: 2, opengym: 3, other: 4, travel: 5 };
+  // Auto-generate Athena practices: Tue (2) and Thu (4), 7–9 PM, full season
+  const _athenaStart = new Date('2026-09-01T00:00:00');
+  const _athenaEnd   = new Date('2027-05-24T00:00:00');
+  for (let d = new Date(_athenaStart); d <= _athenaEnd; d.setDate(d.getDate() + 1)) {
+    const dow = d.getDay();
+    if (dow === 2 || dow === 4) {
+      const iso = _iso(d);
+      if (!cancelledDates.has(iso)) {
+        filtered.push({ date: iso, kind: 'practice', title: 'Athena Practice ♟️', time: '7–9 PM', team: 'athena' });
+      }
+    }
+  }
+
+  // travel before comp (drives/flights announced before comp block on the same day)
+  const kindOrder = { travel: 0, comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
   const parseTime = (t) => {
     if (!t) return -1;
     const m = t.match(/^(\d+)(?::(\d+))?/);

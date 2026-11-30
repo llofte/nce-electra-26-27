@@ -66,7 +66,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
     ? { ordShort: `${last.placement}${ord(last.placement)}`, of: last.of }
     : null;
 
-  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score));
+  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase);
   const seasonAvg = scoredPast.length > 0
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
@@ -141,7 +141,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                 </div>
                 <div className="events">
                   {events.map((e, i) => (
-                    <div key={i} className={`ev ${e.kind}`}>
+                    <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}>
                       <div className="what">
                         <div className="ttl">{e.title}</div>
                         {e.meta && <div className="meta">{e.meta}</div>}
@@ -497,7 +497,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                               return (
                                 <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
                                   <span style={{ fontStyle: 'italic', fontSize: 14 }}>
-                                    <span style={{ color: '#5dafff' }}>— gym closed —</span>
+                                    <span style={{ color: 'var(--gold-soft)' }}>— gym closed —</span>
                                     {e.meta && <span style={{ color: 'var(--text-faint)' }}> {e.meta.toLowerCase()}</span>}
                                   </span>
                                 </div>
@@ -505,7 +505,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                             }
                             const isLinked = e.kind === 'comp' || !!e.compId;
                             return (
-                              <div key={i} className={`ev ${e.kind}`}
+                              <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}
                                    onClick={isLinked ? () => onTapComp(_iso(d), e.compId) : undefined}
                                    style={{ cursor: isLinked ? 'pointer' : 'default' }}>
                                 <div className="what">
