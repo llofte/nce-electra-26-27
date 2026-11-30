@@ -62,10 +62,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
   // Last result block
   const last = past[0];
   const ord = (p) => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
-  const lastPlace = last ? { ordShort: `${last.placement}${ord(last.placement)}`, of: last.of } : null;
+  const lastPlace = last && last.placement
+    ? { ordShort: `${last.placement}${ord(last.placement)}`, of: last.of }
+    : null;
 
-  const seasonAvg = hasPast
-    ? (past.reduce((s, c) => s + c.score, 0) / past.length).toFixed(2)
+  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score));
+  const seasonAvg = scoredPast.length > 0
+    ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
   // Total performances: most comps = 2 days = 2 performances
@@ -108,11 +111,11 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
         <div className="statrow">
           <div className="stat">
             <div className="l">Last Result</div>
-            <div className="v"><b>{lastPlace.ordShort}</b><span style={{ fontSize: 16, color: 'var(--text-dim)' }}> / {lastPlace.of}</span></div>
+            <div className="v">{lastPlace ? <><b>{lastPlace.ordShort}</b><span style={{ fontSize: 16, color: 'var(--text-dim)' }}> / {lastPlace.of}</span></> : '—'}</div>
           </div>
           <div className="stat">
             <div className="l">Season Avg</div>
-            <div className="v">{seasonAvg}</div>
+            <div className="v">{seasonAvg ?? '—'}</div>
           </div>
           <div className="stat">
             <div className="l">Performances</div>
