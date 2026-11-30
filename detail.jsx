@@ -93,6 +93,57 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
 // ─── Overview tab ────────────────────────────────────────────
 function CompOverview({ comp }) {
   const t = comp.travel;
+
+  const perfTime      = comp.performance           && new Date(comp.performance);
+  const perf2Time     = comp.day2Performance       && new Date(comp.day2Performance);
+  const perfTimeA     = comp.performanceAthena     && new Date(comp.performanceAthena);
+  const perf2TimeA    = comp.day2PerformanceAthena && new Date(comp.day2PerformanceAthena);
+  const awardsTime    = comp.awards                && new Date(comp.awards);
+  const isTwoDay      = !!comp.endDate && comp.endDate !== comp.date;
+  const fmtTime = (d) => d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
+  const fmtDow  = (d) => d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
+
+  const PerfKV = ({ label, electraTime, athenaTime, sub }) => (
+    <div className="kv">
+      <div className="k">{label}</div>
+      <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
+        {athenaTime  && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(athenaTime)}</span>}
+        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
+        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub}</small>
+      </div>
+    </div>
+  );
+
+  const TimesKV = () => (perfTime || perf2Time || awardsTime || perfTimeA || perf2TimeA) ? (
+    <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
+      {isTwoDay ? (
+        <>
+          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={`Prelims · ${comp.mat || 'Mat A'}`}/>
+          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={`Finals · ${comp.mat || 'Mat A'}`}/>
+          <div className="kv">
+            <div className="k">Awards · {fmtDow(D.parse(comp.endDate))}</div>
+            <div className="v">
+              {fmtTime(awardsTime)}
+              <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
+          <div className="kv">
+            <div className="k">Awards</div>
+            <div className="v">
+              {fmtTime(awardsTime)}
+              <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  ) : null;
+
   if (!t) {
     const hasVenue     = !!comp.venue;
     const hasItinerary = !!comp.lucyItinerary;
@@ -100,7 +151,8 @@ function CompOverview({ comp }) {
     const varsityOnly  = hasVarsity && !hasVenue && !hasItinerary;
     return (
       <>
-        {!hasVenue && !hasItinerary && !hasVarsity && (
+        <TimesKV/>
+        {!hasVenue && !hasItinerary && !hasVarsity && !perfTime && !perfTimeA && (
           <div className="section" style={{ paddingTop: 0 }}>
             <div className="card empty-mini">
               Comp details will be released closer to the event.
@@ -194,58 +246,9 @@ function CompOverview({ comp }) {
       </>
     );
   }
-  const perfTime      = comp.performance           && new Date(comp.performance);
-  const perf2Time     = comp.day2Performance       && new Date(comp.day2Performance);
-  const perfTimeA     = comp.performanceAthena     && new Date(comp.performanceAthena);
-  const perf2TimeA    = comp.day2PerformanceAthena && new Date(comp.day2PerformanceAthena);
-  const awardsTime    = comp.awards                && new Date(comp.awards);
-  const isTwoDay      = !!comp.endDate && comp.endDate !== comp.date;
-  const fmtTime = (d) => d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
-  const fmtDow  = (d) => d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
-
-  const PerfKV = ({ label, electraTime, athenaTime, sub }) => (
-    <div className="kv">
-      <div className="k">{label}</div>
-      <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
-        {athenaTime  && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(athenaTime)}</span>}
-        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
-        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub}</small>
-      </div>
-    </div>
-  );
-
   return (
     <>
-      {/* 3-up KV row — only shown when at least one time is available */}
-      {(perfTime || perf2Time || awardsTime || perfTimeA || perf2TimeA) && (
-        <div className={`kvs ${isTwoDay ? 'three' : ''}`}>
-          {isTwoDay ? (
-            <>
-              <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={`Prelims · ${comp.mat || 'Mat A'}`}/>
-              <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={`Finals · ${comp.mat || 'Mat A'}`}/>
-              <div className="kv">
-                <div className="k">Awards · {fmtDow(D.parse(comp.endDate))}</div>
-                <div className="v">
-                  {fmtTime(awardsTime)}
-                  <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
-              <div className="kv">
-                <div className="k">Awards</div>
-                <div className="v">
-                  {fmtTime(awardsTime)}
-                  <small style={{ color: 'var(--text-dim)' }}>Main floor</small>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <TimesKV/>
 
       {/* Lucy's Itinerary */}
       {comp.lucyItinerary && (
