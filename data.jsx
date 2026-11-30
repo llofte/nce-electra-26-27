@@ -69,11 +69,12 @@ function _parseGCalEvent(ev) {
     kind = kindMatch[1];
   } else {
     const lower = summary.toLowerCase();
-    if (lower.includes('practice'))      kind = 'practice';
-    else if (lower.includes('open gym')) kind = 'opengym';
-    else if (lower.includes('lucy'))     kind = 'lucy';
-    else if (lower.includes('drive'))    kind = 'travel';
-    else if (lower.includes('cancel'))   kind = 'cancelled';
+    if (lower.includes('practice'))        kind = 'practice';
+    else if (lower.includes('gym closed')) kind = 'opengym';
+    else if (lower.includes('open gym'))   kind = 'opengym';
+    else if (lower.includes('lucy'))       kind = 'lucy';
+    else if (lower.includes('drive'))      kind = 'travel';
+    else if (lower.includes('cancel'))     kind = 'cancelled';
     else kind = 'other';
   }
 
@@ -81,7 +82,7 @@ function _parseGCalEvent(ev) {
   const meta = desc.replace(/(?:^|\n)kind:\w+/g, '').trim();
 
   const result = { date, kind, title: summary, time, meta };
-  if (summary.startsWith('🦉')) result.team = 'athena';
+  if (summary.startsWith('🦉') || summary.startsWith('⚔️')) result.team = 'athena';
   // Store end date for multi-day all-day events (for Athena practice suppression)
   if (ev.start?.date && ev.end?.date) {
     const endD = new Date(ev.end.date + 'T00:00:00');
@@ -139,7 +140,7 @@ function _buildSchedule(competitions, gcalEvents) {
   // Build set of "gym closed" dates to suppress Athena auto-gen (expand multi-day events)
   const closedDates = new Set();
   events.forEach(e => {
-    if (e.kind === 'other' && e.title.toLowerCase().includes('gym closed')) {
+    if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
       closedDates.add(e.date);
       if (e.endDate) {
         const s = new Date(e.date + 'T00:00:00');
@@ -162,7 +163,7 @@ function _buildSchedule(competitions, gcalEvents) {
     if (dow !== 2 && dow !== 4) continue;
     const ds = _iso(new Date(d));
     if (cancelledDates.has(ds) || closedDates.has(ds) || athenaExplicit.has(ds)) continue;
-    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '🦉 Practice', time: '3 – 5pm' });
+    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5pm' });
   }
 
   // Auto-add comp days + travel from the competitions list
@@ -184,7 +185,38 @@ function _buildSchedule(competitions, gcalEvents) {
     }
   });
 
-  const kindOrder = { travel: 0, comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
+  // Build comp day map for context-aware travel sort positioning
+  const compDays = {};
+  competitions.forEach(c => {
+    compDays[c.date] = { ...compDays[c.date], isFirst: true };
+    const lastDay = c.endDate || c.date;
+    compDays[lastDay] = { ...compDays[lastDay], isLast: true };
+  });
+
+  // Assign each travel event a sort position:
+  //   0   = before comp/practice (first in day)
+  //   100 = after comp/practice (last in day)
+  filtered.forEach(e => {
+    if (e.kind !== 'travel') return;
+    const info = compDays[e.date];
+    if (info) {
+      // Travel on a comp day: last comp day → after comp; first (only) comp day → before comp
+      e._travelPos = info.isLast ? 100 : 0;
+    } else {
+      const d = new Date(e.date + 'T00:00:00');
+      const next = _iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
+      const prev = _iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+      if (compDays[next]?.isFirst) {
+        e._travelPos = 100; // departure day before comp: travel last
+      } else if (compDays[prev]?.isLast) {
+        e._travelPos = 0;   // return day after comp: travel first
+      } else {
+        e._travelPos = 100; // default: travel last
+      }
+    }
+  });
+
+  const kindOrder = { comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
   const parseTime = (t) => {
     if (!t) return -1;
     const m = t.match(/^(\d+)(?::(\d+))?/);
@@ -199,9 +231,12 @@ function _buildSchedule(competitions, gcalEvents) {
   return filtered.sort((a, b) => {
     const dateDiff = a.date.localeCompare(b.date);
     if (dateDiff !== 0) return dateDiff;
+    // Only use time comparison when BOTH events have explicit times (time override for travel rules)
     const ta = parseTime(a.time), tb = parseTime(b.time);
-    if (ta !== tb) return ta - tb;
-    return (kindOrder[a.kind] ?? 99) - (kindOrder[b.kind] ?? 99);
+    if (ta !== -1 && tb !== -1 && ta !== tb) return ta - tb;
+    const aOrd = a.kind === 'travel' ? (a._travelPos ?? 100) : (kindOrder[a.kind] ?? 99);
+    const bOrd = b.kind === 'travel' ? (b._travelPos ?? 100) : (kindOrder[b.kind] ?? 99);
+    return aOrd - bOrd;
   });
 }
 

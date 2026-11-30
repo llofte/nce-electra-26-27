@@ -677,7 +677,7 @@ h1, h2, h3, h4 { margin: 0; }
   background: var(--gold);
   flex-shrink: 0;
 }
-.dot.practice              { background: linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%); }
+.dot.practice              { background: linear-gradient(90deg, var(--volt) 45%, var(--athena) 45%); }
 .dot.practice.practice--electra { background: var(--volt); }
 .dot.practice.practice--athena  { background: var(--athena); }
 .dot.opengym  { background: var(--gold); }

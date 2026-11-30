@@ -159,7 +159,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
           {weekByDate.map(({ date, events: rawEvents }, ri) => {
             const d = D.parse(date);
             const isToday = D.same(d, TODAY);
-            const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title === 'Gym Closed');
+            const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
             const events = gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
             const eTtlColor = (e) => {
               if (e.kind === 'comp')   return 'var(--gold-soft)';
@@ -180,7 +180,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', minWidth: 0, paddingTop: 1 }}>
                   {events.map((e, i) => {
-                    if (e.kind === 'opengym' && e.title === 'Gym Closed') {
+                    if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
                       return <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>— gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}</div>;
                     }
                     return (
@@ -532,7 +532,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 
   // Helper: filter events for a date — removes Athena practices on gym-closed days
   const filterEvents = (rawEvents) => {
-    const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title === 'Gym Closed');
+    const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
     return gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
   };
 
@@ -643,7 +643,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
               {events.length === 0 ? (
                 <div style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--text-faint)' }}>Nothing scheduled</div>
               ) : events.map((e, i) => {
-                if (e.kind === 'opengym' && e.title === 'Gym Closed') {
+                if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
                   return (
                     <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>
                       — gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}
