@@ -175,7 +175,7 @@ h1, h2, h3, h4 { margin: 0; }
   display: grid; place-items: center; position: relative;
   color: var(--text);
 }
-.bell .dot { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--volt); box-shadow: 0 0 0 2px var(--bg-card); }
+.bell .dot { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--gold); box-shadow: 0 0 0 2px var(--bg-card); }
 
 /* ===== bottom nav ===== */
 .nav {
@@ -544,12 +544,12 @@ h1, h2, h3, h4 { margin: 0; }
   transition: opacity .15s, border-color .15s, color .15s;
 }
 .cal-monthbar .mb-arr:disabled { opacity: .25; cursor: default; }
-.cal-monthbar .mb-arr:hover:not(:disabled) { border-color: var(--volt); color: var(--volt); }
+.cal-monthbar .mb-arr:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
 
 .cal-monthbar .mb-today {
-  appearance: none; border: 1px solid rgba(214,244,61,0.5);
-  background: rgba(214,244,61,0.15);
-  color: var(--volt);
+  appearance: none; border: 1px solid rgba(212,164,41,0.5);
+  background: rgba(212,164,41,0.15);
+  color: var(--gold-soft);
   border-radius: 10px;
   padding: 0 12px;
   height: 32px;
@@ -559,7 +559,7 @@ h1, h2, h3, h4 { margin: 0; }
   text-transform: uppercase;
   transition: opacity .15s, background .15s;
 }
-.cal-monthbar .mb-today:hover:not(:disabled) { background: rgba(214,244,61,0.25); }
+.cal-monthbar .mb-today:hover:not(:disabled) { background: rgba(212,164,41,0.25); }
 .cal-monthbar .mb-today.is-current {
   opacity: 0.25;
   cursor: default;
@@ -587,7 +587,7 @@ h1, h2, h3, h4 { margin: 0; }
   color: var(--text-faint);
   flex-shrink: 0;
 }
-.week-section h2.week-hdr .week-count { color: var(--volt); }
+.week-section h2.week-hdr .week-count { color: var(--gold-soft); }
 .week-section > div:not(.week-hdr) {
   margin-top: 8px;
 }
@@ -637,8 +637,8 @@ h1, h2, h3, h4 { margin: 0; }
   border-color: rgba(255, 235, 180, 0.05);
 }
 .mg-cell.today {
-  background: rgba(214, 244, 61, 0.10);
-  border-color: var(--volt);
+  background: rgba(212, 164, 41, 0.10);
+  border-color: var(--gold);
 }
 .mg-cell .mg-dn {
   font: 400 17px/1 'Anton', sans-serif;
@@ -646,7 +646,7 @@ h1, h2, h3, h4 { margin: 0; }
   align-self: stretch;
   text-align: center;
 }
-.mg-cell.today .mg-dn { color: var(--volt); }
+.mg-cell.today .mg-dn { color: var(--gold-soft); }
 .mg-cell .mg-dots {
   display: flex; gap: 2.5px;
   flex-wrap: wrap;
@@ -730,9 +730,9 @@ h1, h2, h3, h4 { margin: 0; }
   place-items: center;
   width: 88px; height: 88px;
   border-radius: 50%;
-  background: rgba(214, 244, 61, 0.08);
-  border: 1px solid rgba(214, 244, 61, 0.25);
-  color: var(--volt);
+  background: rgba(212, 164, 41, 0.08);
+  border: 1px solid rgba(212, 164, 41, 0.25);
+  color: var(--gold);
   margin-bottom: 18px;
 }
 .empty-state .empty-ttl {
@@ -778,7 +778,7 @@ h1, h2, h3, h4 { margin: 0; }
   font: 800 24px/1 'Barlow Condensed', sans-serif;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--volt);
+  color: var(--gold-soft);
 }
 .hero-next .hn-ttl {
   position: relative; z-index: 2;

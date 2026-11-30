@@ -27,7 +27,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
           </div>
           {next && (
             <div className="empty-meta">
-              First comp: <b style={{ color: 'var(--volt)' }}>{next.name}</b>
+              First comp: <b style={{ color: 'var(--gold-soft)' }}>{next.name}</b>
               <span style={{ color: 'var(--text-faint)' }}> · {next.daysOut} {next.daysOut === 1 ? 'day' : 'days'} away</span>
             </div>
           )}
