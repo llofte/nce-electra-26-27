@@ -69,19 +69,21 @@ function _parseGCalEvent(ev) {
     kind = kindMatch[1];
   } else {
     const lower = summary.toLowerCase();
-    if (lower.includes('practice'))        kind = 'practice';
-    else if (lower.includes('gym closed')) kind = 'opengym';
-    else if (lower.includes('open gym'))   kind = 'opengym';
-    else if (lower.includes('lucy'))       kind = 'lucy';
-    else if (lower.includes('drive'))      kind = 'travel';
-    else if (lower.includes('cancel'))     kind = 'cancelled';
+    if (lower.includes('practice'))          kind = 'practice';
+    else if (lower.includes('flyer class'))  kind = 'practice';
+    else if (lower.includes('gym closed'))   kind = 'opengym';
+    else if (lower.includes('open gym'))     kind = 'opengym';
+    else if (lower.includes('lucy'))         kind = 'lucy';
+    else if (lower.includes('drive'))        kind = 'travel';
+    else if (lower.includes('cancel'))       kind = 'cancelled';
     else kind = 'other';
   }
 
   // Strip kind: tag from meta
   const meta = desc.replace(/(?:^|\n)kind:\w+/g, '').trim();
 
-  const result = { date, kind, title: summary, time, meta };
+  const gymLocation = 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States';
+  const result = { date, kind, title: summary, time, meta, location: ev.location || (kind === 'practice' ? gymLocation : '') };
   if (summary.startsWith('🦉') || summary.startsWith('⚔️')) result.team = 'athena';
   // Store end date for multi-day all-day events (for Athena practice suppression)
   if (ev.start?.date && ev.end?.date) {
@@ -163,7 +165,7 @@ function _buildSchedule(competitions, gcalEvents) {
     if (dow !== 2 && dow !== 4) continue;
     const ds = _iso(new Date(d));
     if (cancelledDates.has(ds) || closedDates.has(ds) || athenaExplicit.has(ds)) continue;
-    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5pm' });
+    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5pm', location: 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States' });
   }
 
   // Auto-add comp days + travel from the competitions list
