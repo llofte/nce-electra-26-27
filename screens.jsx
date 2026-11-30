@@ -313,6 +313,20 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
   const canNext = activeIdx < SEASON_MONTHS.length - 1;
   const onCurrentMonth = activeIdx === todayIdx;
 
+  // Swipe left/right on the month grid to advance months
+  const swipeRef = React.useRef(null);
+  const handleTouchStart = (e) => { swipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const handleTouchEnd = (e) => {
+    if (!swipeRef.current) return;
+    const dx = swipeRef.current.x - e.changedTouches[0].clientX;
+    const dy = swipeRef.current.y - e.changedTouches[0].clientY;
+    swipeRef.current = null;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx > 0 && canNext) setActiveIdx(activeIdx + 1);
+      else if (dx < 0 && canPrev) setActiveIdx(activeIdx - 1);
+    }
+  };
+
   // Handler for tapping a comp/travel event — accepts direct compId or falls back to date lookup
   const tapComp = (iso, compId) => {
     const cid = compId || COMP_BY_DATE[iso];
@@ -355,7 +369,7 @@ function CalendarScreen({ onOpenComp, savedMonthIdx, onMonthChange }) {
       </div>
 
       {/* Month grid */}
-      <div className="cal-track">
+      <div className="cal-track" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <div className="cal-page">
           <MonthGrid month={activeMonth} byDate={byDate}/>
         </div>
@@ -444,11 +458,10 @@ function MonthGrid({ month, byDate }) {
   );
 }
 
-// ─── Month agenda (flat day list, starts from today in current month) ──
+// ─── Month agenda (compact flat list, 14-day rolling window from today) ──
 function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
   const year = month.getFullYear();
   const mon  = month.getMonth();
-  const last = new Date(year, mon + 1, 0).getDate();
   const todayMid = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
 
   const _iso = (d) => {
@@ -457,68 +470,128 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
     return `${d.getFullYear()}-${m}-${day}`;
   };
 
-  // Build visible days: skip past days in current month; skip empty days (except today)
   const rows = [];
-  for (let n = 1; n <= last; n++) {
-    const d = new Date(year, mon, n);
-    if (isCurrentMonth && d < todayMid) continue;
-    const iso = _iso(d);
-    const events = byDate[iso] || [];
-    const isToday = D.same(d, TODAY);
-    if (!events.length && !isToday) continue;
-    rows.push({ d, iso, events, isToday });
+  if (isCurrentMonth) {
+    // Rolling 14-day window from today, crossing into next month if needed
+    for (let offset = 0; offset < 14; offset++) {
+      const d = new Date(todayMid);
+      d.setDate(todayMid.getDate() + offset);
+      const iso = _iso(d);
+      const events = byDate[iso] || [];
+      const isToday = offset === 0;
+      const crossMonth = d.getMonth() !== mon;
+      if (!events.length && !isToday) continue;
+      rows.push({ d, iso, events, isToday, crossMonth });
+    }
+  } else {
+    const last = new Date(year, mon + 1, 0).getDate();
+    for (let n = 1; n <= last; n++) {
+      const d = new Date(year, mon, n);
+      const iso = _iso(d);
+      const events = byDate[iso] || [];
+      if (!events.length) continue;
+      rows.push({ d, iso, events, isToday: false, crossMonth: false });
+    }
   }
 
-  if (rows.length === 0) {
+  // Pre-mark first cross-month row so we can render a month separator
+  let crossSeen = false;
+  const markedRows = rows.map(row => {
+    const showSep = row.crossMonth && !crossSeen;
+    if (row.crossMonth) crossSeen = true;
+    return { ...row, showSep };
+  });
+
+  if (markedRows.length === 0) {
     return (
-      <div className="section" style={{ paddingTop: 14, paddingBottom: 0 }}>
+      <div style={{ padding: '10px var(--pad-x) 0' }}>
         <div className="card empty-mini">
-          {isCurrentMonth ? 'Nothing else scheduled this month.' : 'No events scheduled this month.'}
+          {isCurrentMonth ? 'Nothing else this month.' : 'No events this month.'}
         </div>
       </div>
     );
   }
 
+  const eDot = (e) => {
+    if (e.kind === 'practice') return e.team === 'athena' ? 'var(--athena)' : 'var(--volt)';
+    if (e.kind === 'comp')     return 'var(--gold)';
+    if (e.kind === 'travel')   return '#b478ff';
+    if (e.kind === 'lucy')     return '#ff6db5';
+    if (e.kind === 'opengym')  return 'var(--gold)';
+    return 'rgba(255,255,255,0.3)';
+  };
+  const eTtlColor = (e) => {
+    if (e.kind === 'comp')   return 'var(--gold-soft)';
+    if (e.kind === 'travel') return '#d0acff';
+    if (e.kind === 'lucy')   return '#ffb7da';
+    return 'var(--text)';
+  };
+
   return (
-    <div className="section" style={{ paddingTop: 14 }}>
-      {rows.map(({ d, iso, events, isToday }) => (
-        <div key={iso} className="day-row">
-          <div className={`date ${isToday ? 'today' : ''}`}>
-            <div className="dow">{D.dow(d)}</div>
-            <div className="dom">{D.dom(d)}</div>
-            {isToday && <div style={{ font: '800 9px/1 "Barlow Condensed"', letterSpacing: '.16em', color: 'var(--gold)', textTransform: 'uppercase', marginTop: 3 }}>Today</div>}
-          </div>
-          <div className="events">
-            {events.length === 0 ? (
-              <div style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
-                <span style={{ fontStyle: 'italic', fontSize: 14, color: 'var(--text-faint)' }}>Nothing scheduled</span>
+    <div style={{ padding: '6px var(--pad-x) 0' }}>
+      {markedRows.map(({ d, iso, events, isToday, crossMonth, showSep }, ri) => (
+        <React.Fragment key={iso}>
+          {/* Month separator when first crossing into next month */}
+          {showSep && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0 6px' }}>
+              <div style={{ flex: 1, height: 1, background: 'rgba(212,164,41,0.25)' }}/>
+              <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--gold-soft)' }}>
+                {d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
               </div>
-            ) : events.map((e, i) => {
-              if (e.kind === 'opengym' && e.title === 'Gym Closed') {
+              <div style={{ flex: 1, height: 1, background: 'rgba(212,164,41,0.25)' }}/>
+            </div>
+          )}
+
+          {/* Day row */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '40px 1fr',
+            gap: '0 10px',
+            padding: '7px 0',
+            borderTop: (ri === 0 || showSep) ? 'none' : '1px solid var(--line)',
+          }}>
+            {/* Date column */}
+            <div style={{ textAlign: 'center', paddingTop: 1 }}>
+              <div style={{ font: '800 10px/1 "Barlow Condensed"', letterSpacing: '.15em', textTransform: 'uppercase', color: isToday ? 'var(--gold)' : 'var(--text-faint)' }}>
+                {D.dow(d)}
+              </div>
+              <div style={{ font: `400 ${crossMonth ? '17px' : '20px'}/1 'Anton'`, color: isToday ? 'var(--gold)' : crossMonth ? 'var(--text-dim)' : 'var(--text)', marginTop: 2 }}>
+                {D.dom(d)}
+              </div>
+              {isToday && <div style={{ font: '800 8px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 2 }}>Today</div>}
+            </div>
+
+            {/* Events column */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', minWidth: 0, paddingTop: 1 }}>
+              {events.length === 0 ? (
+                <div style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--text-faint)' }}>Nothing scheduled</div>
+              ) : events.map((e, i) => {
+                if (e.kind === 'opengym' && e.title === 'Gym Closed') {
+                  return (
+                    <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>
+                      — gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}
+                    </div>
+                  );
+                }
+                const isLinked = e.kind === 'comp' || !!e.compId;
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '4px 0', minHeight: 48 }}>
-                    <span style={{ fontStyle: 'italic', fontSize: 14 }}>
-                      <span style={{ color: 'var(--gold-soft)' }}>— gym closed —</span>
-                      {e.meta && <span style={{ color: 'var(--text-faint)' }}> {e.meta.toLowerCase()}</span>}
-                    </span>
+                  <div key={i}
+                    onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
+                    style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
+                    <div style={{ width: 5, height: 5, borderRadius: '50%', background: eDot(e), flexShrink: 0 }}/>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {e.title}
+                      </div>
+                      {e.meta && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.meta}</div>}
+                    </div>
+                    {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                   </div>
                 );
-              }
-              const isLinked = e.kind === 'comp' || !!e.compId;
-              return (
-                <div key={i} className={`ev ${e.kind}${e.team === 'athena' ? ' athena' : ''}`}
-                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
-                     style={{ cursor: isLinked ? 'pointer' : 'default' }}>
-                  <div className="what">
-                    <div className="ttl">{e.title}</div>
-                    {e.meta && <div className="meta">{e.meta}</div>}
-                  </div>
-                  {e.time && <div className="time">{e.time}</div>}
-                </div>
-              );
-            })}
+              })}
+            </div>
           </div>
-        </div>
+        </React.Fragment>
       ))}
     </div>
   );
