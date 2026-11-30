@@ -212,6 +212,7 @@ function CompOverview({ comp }) {
                   <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(212,164,41,0.13)', border: '1px solid rgba(212,164,41,0.3)', display: 'grid', placeItems: 'center', fontSize: 18, flexShrink: 0 }}>🏨</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ font: '700 16px/1.2 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.04em' }}>{comp.lucyItinerary.hotel.name}</div>
+                    {comp.lucyItinerary.hotel.address && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{comp.lucyItinerary.hotel.address}</div>}
                     <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 4 }}>Check-in {comp.lucyItinerary.hotel.checkIn} · Check-out {comp.lucyItinerary.hotel.checkOut}</div>
                     {comp.lucyItinerary.hotel.distToVenue && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 4 }}>{comp.lucyItinerary.hotel.distToVenue} from venue</div>}
                   </div>
@@ -308,6 +309,7 @@ function CompOverview({ comp }) {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ font: '700 16px/1.2 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.04em' }}>{comp.lucyItinerary.hotel.name}</div>
+                  {comp.lucyItinerary.hotel.address && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{comp.lucyItinerary.hotel.address}</div>}
                   <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 4 }}>Check-in {comp.lucyItinerary.hotel.checkIn} · Check-out {comp.lucyItinerary.hotel.checkOut}</div>
                   {comp.lucyItinerary.hotel.distToVenue && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 4 }}>{comp.lucyItinerary.hotel.distToVenue} from venue</div>}
                 </div>
@@ -344,6 +346,7 @@ function CompOverview({ comp }) {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ font: '700 16px/1.2 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.04em' }}>{comp.venue}</div>
+              {t.venueAddress && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{t.venueAddress}</div>}
               {t.drive && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{t.drive}</div>}
               {t.parking && <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 8 }}><b style={{ color: 'var(--text)' }}>Parking:</b> {t.parking}</div>}
             </div>

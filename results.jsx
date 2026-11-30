@@ -608,7 +608,7 @@ function CompareView({ sheet, team = 'electra' }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ font: '800 20px/1 "Barlow Condensed"', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text)' }}>
             By Category
-            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: accent, marginLeft: 8 }}>vs {them.name}</span>
+            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-dim)', marginLeft: 8 }}>vs {them.name}</span>
           </div>
           {hasTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
