@@ -251,7 +251,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = pendingDay2 ? s.totals1 : s.totals;
   const [view, setView] = usePersistentState(`ptr-scoresheet-${compId}`, 'leaderboard');
-  const comp = COMPETITIONS.find(c => c.id === compId) || COMPETITIONS.find(c => c.id === s.compId);
+  const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
 
   const tabs = [
     { id: 'leaderboard', label: 'Leaderboard' },
@@ -262,8 +262,8 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   return (
     <div className="scr">
       <ScreenHeader
-        title={comp.name + ' · Scoresheet'}
-        sub={`${comp.city} · ${D.mon(D.parse(comp.date))} ${D.dom(D.parse(comp.date))} · ${team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
+        title={resolvedComp.name + ' · Scoresheet'}
+        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
         onBack={onBack}
       />
 
