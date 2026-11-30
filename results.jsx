@@ -97,34 +97,43 @@ function ResultRow({ comp, onOpen }) {
       ? `${D.mon(d1)} ${D.dom(d1)}–${D.dom(d2)}`
       : `${D.mon(d1)} ${D.dom(d1)} – ${D.mon(d2)} ${D.dom(d2)}`;
   const ePlace = comp.placement;
-  const eSuf = ePlace === 1 ? 'st' : ePlace === 2 ? 'nd' : ePlace === 3 ? 'rd' : 'th';
+  const aPlace = comp.placementAthena;
   const hasA = comp.scoreAthena != null;
   const extraStyle = comp.isTest ? { outline: '1.5px dotted rgba(255,255,255,0.15)', outlineOffset: '-1px' } : {};
+  const suf = p => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
+
   return (
     <div className="comp-card result-card" onClick={onOpen} style={extraStyle}>
-      <div className="date-block" style={{ background: 'var(--bg)', borderColor: 'var(--line)', padding: '6px 4px' }}>
-        {ePlace
-          ? <>
-              <div style={{ font: '400 30px/1 Anton', color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>
-                {ePlace}<sup style={{ fontSize: 15 }}>{eSuf}</sup>
-              </div>
-              {comp.of && <div className="eyebrow" style={{ marginTop: 4, fontSize: 11 }}>of {comp.of}</div>}
-            </>
-          : <div style={{ font: '800 11px/1.4 "Barlow Condensed"', letterSpacing: '.1em', color: 'var(--text-faint)', textTransform: 'uppercase', textAlign: 'center' }}>test</div>
-        }
+      <div className="date-block">
+        <div className="mo">{D.mon(d1)}</div>
+        <div className="day">{D.dom(d1)}</div>
       </div>
       <div className="info">
         <div className="rr-name">{comp.name}</div>
         <div className="rr-row2">{dateRange}</div>
         <div className="rr-row3">
           <Icon.Pin s={11}/> {comp.city}
-          {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · not scored</span>}
+          {comp.isTest && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}> · test</span>}
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
-        <div className="rr-score mono" style={{ color: comp.isTest ? 'var(--text-faint)' : 'var(--volt)' }}>⚡️ {comp.score.toFixed(2)}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 6 }}>
+        {/* Electra row */}
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+          {ePlace
+            ? <span style={{ font: '400 20px/1 Anton', color: 'var(--volt)' }}>⚡️ {ePlace}<sup style={{ fontSize: 12 }}>{suf(ePlace)}</sup></span>
+            : <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>⚡️</span>
+          }
+          <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--volt)' }}>{comp.score.toFixed(2)}</span>
+        </div>
+        {/* Athena row */}
         {hasA && (
-          <div className="rr-score mono" style={{ color: 'var(--athena)' }}>🦉 {comp.scoreAthena.toFixed(2)}</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+            {aPlace
+              ? <span style={{ font: '400 20px/1 Anton', color: 'var(--athena)' }}>🦉 {aPlace}<sup style={{ fontSize: 12 }}>{suf(aPlace)}</sup></span>
+              : <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>🦉</span>
+            }
+            <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--athena)' }}>{comp.scoreAthena.toFixed(2)}</span>
+          </div>
         )}
       </div>
       <div className="chev"><Icon.Chev/></div>
@@ -372,7 +381,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
                     {/* full-width main bar */}
                     <div style={{ gridColumn: '1 / -1', marginTop: 6, marginBottom: showSubs ? 0 : 8 }}>
                       <div className="cat-bar">
-                        <i style={{ width: pct + '%' }}/>
+                        <i style={{ width: pct + '%', background: accent }}/>
                       </div>
                     </div>
 
@@ -511,7 +520,7 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
                   )}
                   {hasTwoDay && (pendingDay2 ? dashCell :
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div className="mono" style={{ fontSize: 14, color: t.us ? 'var(--volt)' : 'var(--text-dim)' }}>{d2Raw}</div>
+                      <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{d2Raw}</div>
                       <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         {t.deductions > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions.toFixed(2)}</span>}
                       </div>
@@ -580,7 +589,7 @@ function CompareView({ sheet, team = 'electra' }) {
         <div className="cmp us">
           <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{us.rank}</div>
           <div className="nm">{teamLabel}</div>
-          <div className="sc mono">{us.score.toFixed(2)}</div>
+          <div className="sc mono" style={{ color: accent }}>{us.score.toFixed(2)}</div>
         </div>
         <div className="cmp">
           <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{them.rank}</div>
