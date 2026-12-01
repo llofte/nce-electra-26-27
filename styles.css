@@ -695,7 +695,7 @@ h1, h2, h3, h4 { margin: 0; }
 /* shared dot colors (used in cells + legend) */
 .dot {
   display: inline-block;
-  width: 7px; height: 7px;
+  width: 6px; height: 6px;
   border-radius: 99px;
   background: var(--gold);
   flex-shrink: 0;
@@ -710,7 +710,7 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* Comp = 5-pt star — larger bounding box to visually match circle dots */
 .dot.comp {
-  width: 10px; height: 10px;
+  width: 9px; height: 9px;
   background: var(--gold);
   border-radius: 0;
   clip-path: polygon(50% 5%, 61.8% 38.2%, 97.5% 38.2%, 68.2% 58.8%, 79.4% 91.8%, 50% 70.6%, 20.6% 91.8%, 31.8% 58.8%, 2.5% 38.2%, 38.2% 38.2%);
@@ -718,16 +718,16 @@ h1, h2, h3, h4 { margin: 0; }
 }
 
 .cal-legend {
-  display: flex; flex-wrap: wrap; gap: 6px 14px;
-  padding: 14px var(--pad-x) 4px;
+  display: flex; flex-wrap: nowrap; gap: 6px 10px;
+  padding: 10px var(--pad-x) 4px;
   justify-content: center;
-  font: 700 12px/1 'Barlow Condensed', sans-serif;
-  letter-spacing: .14em;
+  font: 700 11px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 .cal-legend span {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 5px;
   white-space: nowrap;
   line-height: 1;
 }
