@@ -16,9 +16,9 @@ function CompDetail({ compId, onBack, onOpenScoresheet }) {
   const daysOut = D.days(TODAY, startD);
 
   const tabs = [
-    { id: 'overview', label: 'Info' },
-    { id: 'sched',    label: 'Schedule' },
-    ...(!comp.isShowcase ? [{ id: 'div', label: 'Teams' }] : []),
+    { id: 'overview',  label: 'Info' },
+    { id: 'sched',     label: 'Schedule' },
+    ...(comp.isShowcase ? [{ id: 'nce-teams', label: 'NCE Teams' }] : [{ id: 'div', label: 'Teams' }]),
   ];
 
   return (
@@ -42,9 +42,10 @@ function CompDetail({ compId, onBack, onOpenScoresheet }) {
       </div>
 
       {/* Tab content */}
-      {tab === 'overview' && <CompOverview comp={comp}/>}
-      {tab === 'sched'    && <CompSchedule comp={comp}/>}
-      {tab === 'div'      && <CompDivision comp={comp}/>}
+      {tab === 'overview'  && <CompOverview comp={comp}/>}
+      {tab === 'sched'     && <CompSchedule comp={comp}/>}
+      {tab === 'div'       && <CompDivision comp={comp}/>}
+      {tab === 'nce-teams' && <ShowcaseTeams comp={comp}/>}
     </div>
   );
 }
@@ -401,6 +402,14 @@ function CompSchedule({ comp }) {
     );
   }
 
+  const filterRows = (rows) => {
+    if (!comp.isShowcase) return rows;
+    return rows.filter(r => {
+      const w = r.what.toUpperCase();
+      return w.includes('ARRIVAL') || w.includes('PERFORMANCE') || w.includes('DISMISSAL');
+    });
+  };
+
   // Two-day schedule shape: { day1: [...], day2: [...] }
   const isTwoDay = !Array.isArray(comp.schedule) && (comp.schedule.day1 || comp.schedule.day2);
   if (isTwoDay) {
@@ -410,14 +419,14 @@ function CompSchedule({ comp }) {
       <>
         <ScheduleDay
           label={`Day 1 · ${D.dow(startD)} ${D.mon(startD)} ${D.dom(startD)}`}
-          rows={comp.schedule.day1 || []}
+          rows={filterRows(comp.schedule.day1 || [])}
         />
         {comp.schedule.day2 && (
           <>
             <div style={{ height: 24 }}/>
             <ScheduleDay
               label={`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}
-              rows={comp.schedule.day2}
+              rows={filterRows(comp.schedule.day2)}
             />
           </>
         )}
@@ -426,7 +435,7 @@ function CompSchedule({ comp }) {
   }
 
   // Legacy flat schedule
-  return <ScheduleDay rows={comp.schedule}/>;
+  return <ScheduleDay rows={filterRows(comp.schedule)}/>;
 }
 
 function ScheduleDay({ label, rows }) {
@@ -613,6 +622,44 @@ function CompLive({ comp }) {
         ))}
       </div>
     </>
+  );
+}
+
+// ─── NCE Teams tab (Showcase only) ─────────────────────────
+function ShowcaseTeams({ comp }) {
+  if (!comp.divisionTeams || comp.divisionTeams.length === 0) {
+    return (
+      <div className="section" style={{ paddingTop: 0 }}>
+        <div className="card empty-mini">
+          NCE team performance order will be posted closer to the event.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="section" style={{ paddingTop: 0 }}>
+      <div className="eyebrow" style={{ marginBottom: 10 }}>NCE Elite All Stars · {comp.divisionTeams.length} Teams</div>
+      <div className="card" style={{ padding: 0 }}>
+        {comp.divisionTeams.map((t, i) => {
+          const isElectra = t.team === 'electra';
+          const isAthena  = t.team === 'athena';
+          const isUs      = isElectra || isAthena;
+          const accent    = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : undefined;
+          return (
+            <div key={i} className={`team-row ${isUs ? 'us' : ''}`}>
+              <div className="badge" style={isUs ? { background: accent, borderColor: accent, color: 'var(--bg)' } : {}}>{i + 1}</div>
+              <div className="info">
+                <div className="nm" style={{ color: accent }}>{t.name}</div>
+                <div className="gm">{t.level || t.division || ''}</div>
+              </div>
+              {t.slot && <div className="time">{t.slot}</div>}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ height: 24 }}/>
+    </div>
   );
 }
 
