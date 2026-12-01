@@ -181,9 +181,9 @@ function _buildSchedule(competitions, gcalEvents) {
         time:  outbound ? outbound.depart : '',
       });
     }
-    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: c.city, time: '' });
+    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: c.day1Note || c.city, time: '' });
     if (c.endDate) {
-      filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: c.city, time: '' });
+      filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: c.day2Note || c.city, time: '' });
     }
   });
 
@@ -263,6 +263,8 @@ function _transformCompetitions(fields) {
         isTest:        f.isTest        || false,
         noTravel:      f.noTravel      || false,
       };
+      if (f.day1Note)               comp.day1Note              = f.day1Note;
+      if (f.day2Note)               comp.day2Note              = f.day2Note;
       if (f.placement)             comp.placement             = f.placement;
       if (f.of)                    comp.of                    = f.of;
       if (f.score)                 comp.score                 = f.score;
