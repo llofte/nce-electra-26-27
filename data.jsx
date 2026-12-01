@@ -49,8 +49,8 @@ function _fmtTimeRange(startDT, endDT) {
     return { str: m ? `${h}:${String(m).padStart(2,'0')}` : String(h), suffix };
   };
   const s = toH(startDT), e = toH(endDT);
-  if (s.suffix === e.suffix) return `${s.str} – ${e.str}${e.suffix}`;
-  return `${s.str}${s.suffix} – ${e.str}${e.suffix}`;
+  if (s.suffix === e.suffix) return `${s.str} – ${e.str} ${e.suffix}`;
+  return `${s.str} ${s.suffix} – ${e.str} ${e.suffix}`;
 }
 
 function _parseGCalEvent(ev) {
@@ -165,7 +165,7 @@ function _buildSchedule(competitions, gcalEvents) {
     if (dow !== 2 && dow !== 4) continue;
     const ds = _iso(new Date(d));
     if (cancelledDates.has(ds) || closedDates.has(ds) || athenaExplicit.has(ds)) continue;
-    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5pm', location: 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States' });
+    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5 pm', location: 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States' });
   }
 
   // Auto-add comp days + travel from the competitions list
