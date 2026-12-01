@@ -661,7 +661,7 @@ function ShowcaseTeams({ comp }) {
           const isAthena  = t.what.toLowerCase() === 'athena';
           const isUs      = isElectra || isAthena;
           const accent    = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : undefined;
-          const name      = t.what.replace(/^PERFORMANCE\s*[—–-]\s*/i, '').trim();
+          const name      = isElectra ? '⚡️ Electra' : isAthena ? '⚔️ Athena' : t.what.replace(/^PERFORMANCE\s*[—–-]\s*/i, '').trim();
           return (
             <div key={i} className={`team-row ${isUs ? 'us' : ''}`}>
               <div className="badge" style={isUs ? { background: accent, borderColor: accent, color: 'var(--bg)' } : {}}>{i + 1}</div>
