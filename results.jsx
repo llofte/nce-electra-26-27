@@ -634,7 +634,7 @@ function CompareView({ sheet, team = 'electra' }) {
           )}
         </div>
         {/* Day summary row */}
-        <div style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10, marginBottom: 2 }}>
+        {!showD2Placeholder && <div style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10, marginBottom: 2 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: 0 }}>
             {/* Electra side */}
             <div style={{ paddingRight: 12 }}>
@@ -663,7 +663,7 @@ function CompareView({ sheet, team = 'electra' }) {
               </div>
             </div>
           </div>
-        </div>
+        </div>}
 
         {showD2Placeholder ? (
           <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
