@@ -5,12 +5,10 @@ function _isGymClosed(e) {
   return e.kind === 'gym' || (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
 }
 function _gymReason(e) {
-  if (e.meta) return e.meta.toLowerCase();
-  if (e.kind === 'gym') {
-    const r = e.title.replace(/^🤸🏼\s*/u, '').replace(/^gym closed[\s\-–]*/i, '').trim();
-    return r ? r.toLowerCase() : '';
-  }
-  return '';
+  let r = '';
+  if (e.meta) r = e.meta;
+  else if (e.kind === 'gym') r = e.title.replace(/^🤸🏼\s*/u, '').replace(/^gym closed[\s\-–]*/i, '').trim();
+  return r.replace(/^[\-–—\s]+/, '').trim().toLowerCase();
 }
 // For old-format Airtable return travel (title="Travel → Home", meta="IAH → SFO"),
 // display as "✈️ IAH → SFO". New-format outbound (title starts with ✈) passes through unchanged.
@@ -209,12 +207,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                       const r = _gymReason(e);
                       return <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>— gym closed —{r && ` ${r}`}</div>;
                     }
+                    const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null);
                     return (
-                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 7, minHeight: 22 }}>
-                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={{ marginTop: 3 }}/>
+                      <div key={i} style={{ display: 'flex', alignItems: sub ? 'flex-start' : 'center', gap: 7, minHeight: 22 }}>
+                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={sub ? { marginTop: 4 } : undefined}/>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{_travelTitle(e)}</div>
-                          {(() => { const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                          {sub && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
                         </div>
                         {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                       </div>
@@ -678,16 +677,17 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                   );
                 }
                 const isLinked = e.kind === 'comp' || !!e.compId;
+                const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null);
                 return (
                   <div key={i}
                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
-                    style={{ display: 'flex', alignItems: 'flex-start', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
-                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={{ marginTop: 3 }}/>
+                    style={{ display: 'flex', alignItems: sub ? 'flex-start' : 'center', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
+                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={sub ? { marginTop: 4 } : undefined}/>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {_travelTitle(e)}
                       </div>
-                      {(() => { const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                      {sub && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
                     </div>
                     {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                   </div>

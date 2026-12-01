@@ -65,6 +65,29 @@
   --volt-deep: var(--gold-deep);
 }
 
+/* ===== landscape block ===== */
+#landscape-block {
+  display: none;
+}
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  #landscape-block {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0a0907;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    color: rgba(245,240,227,0.7);
+    font: 800 14px/1 'Barlow Condensed', sans-serif;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+}
+
 /* ===== pull-to-refresh spinner ===== */
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
 .ptr-spin { animation: ptr-spin 0.7s linear infinite; }
