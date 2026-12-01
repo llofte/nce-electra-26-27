@@ -62,8 +62,8 @@ function _parseGCalEvent(ev) {
     ? _fmtTimeRange(ev.start.dateTime, ev.end.dateTime)
     : '';
 
-  // Explicit kind tag in description takes priority over title inference
-  const kindMatch = desc.match(/(?:^|\n)kind:(\w+)/);
+  // Explicit kind/type tag in description takes priority over title inference
+  const kindMatch = desc.match(/(?:^|\n)(?:kind|type):(\w+)/);
   let kind;
   if (kindMatch) {
     kind = kindMatch[1];
@@ -74,14 +74,14 @@ function _parseGCalEvent(ev) {
     else if (lower.includes('flyer class'))  kind = 'practice';
     else if (lower.includes('gym closed'))   kind = 'gym';
     else if (lower.includes('open gym'))     kind = 'opengym';
-    else if (lower.includes('lucy') || summary.startsWith('👱🏻‍♀️'))  kind = 'lucy';
+    else if (lower.includes('lucy') || summary.includes('👱🏻‍♀️'))  kind = 'lucy';
     else if (lower.includes('drive') || summary.includes('🚗') || summary.includes('✈') || summary.includes('🛫') || summary.includes('🛬'))  kind = 'travel';
     else if (lower.includes('cancel'))       kind = 'cancelled';
     else kind = 'other';
   }
 
-  // Strip kind: tag from meta
-  const meta = desc.replace(/(?:^|\n)kind:\w+/g, '').trim();
+  // Strip kind:/type: tag from meta
+  const meta = desc.replace(/(?:^|\n)(?:kind|type):\w+/g, '').trim();
 
   const gymLocation = 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States';
   const result = { date, kind, title: summary.replace(/\s*\(added\)/gi, '').trim(), time, meta, location: ev.location || (kind === 'practice' ? gymLocation : '') };
