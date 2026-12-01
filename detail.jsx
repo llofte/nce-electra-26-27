@@ -416,7 +416,7 @@ function CompSchedule({ comp }) {
         />
         {comp.schedule.day2 && (
           <>
-            <div style={{ height: 24 }}/>
+            <div style={{ height: 8 }}/>
             <ScheduleDay
               label={`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}
               rows={comp.schedule.day2}
@@ -456,7 +456,9 @@ function ScheduleDay({ label, rows, isShowcase }) {
           const teamColor  = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : (s.team === 'athena' ? 'var(--athena)' : s.team === 'electra' ? 'var(--volt)' : 'var(--text)');
           const accent     = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text)';
           const timeColor  = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text-dim)';
-          const label      = isElectra ? '⚡️ Electra' : isAthena ? '⚔️ Athena' : s.what;
+          const label      = isElectra ? '⚡️ Electra' : isAthena ? '⚔️ Athena'
+                           : s.what.startsWith('PERFORMANCE') ? (s.team === 'athena' ? '⚔️ ' : '⚡️ ') + s.what
+                           : s.what;
           return (
             <div key={i} style={{
               display: 'grid', gridTemplateColumns: '54px 1fr', gap: 10, alignItems: 'center',
@@ -541,20 +543,37 @@ function CompDivision({ comp }) {
     return ta - tb;
   });
 
-  const DivSection = ({ teams, label, teamCount, accentColor }) => {
+  const toggle = hasTwoDay ? (
+    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 8, padding: 2, marginLeft: 'auto' }}>
+      {['day1', 'day2'].map(d => (
+        <button key={d} onClick={() => setDay(d)} style={{
+          appearance: 'none', border: 'none', cursor: 'pointer',
+          height: 28, paddingInline: 11, borderRadius: 6,
+          background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent',
+          color: day === d ? 'var(--text)' : 'var(--text-faint)',
+          font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase',
+        }}>
+          {d === 'day1' ? 'D1' : 'D2'}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  const DivSection = ({ teams, label, teamCount, accentColor, showToggle }) => {
     const sorted = sortTeams(teams);
     return (
       <div style={{ marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <div style={{ font: '800 18px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.08em', color: accentColor }}>{label}</div>
           <div style={{ font: '700 13px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.16em', color: 'var(--text-faint)' }}>{teamCount} Teams</div>
+          {showToggle && toggle}
         </div>
         <div className="card" style={{ padding: 0 }}>
           {sorted.map((t, i) => (
             <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
               <div className="badge" style={t.us ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
               <div className="info">
-                <div className="nm">{t.name}</div>
+                <div className="nm" style={t.us ? { color: accentColor } : undefined}>{t.name}</div>
                 <div className="gm">{t.gym}</div>
               </div>
               <div className="time">{day === 'day2' ? (t.slot2 || t.slot) : t.slot}</div>
@@ -567,28 +586,11 @@ function CompDivision({ comp }) {
 
   return (
     <div className="section" style={{ paddingTop: 0 }}>
-      {hasTwoDay && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2 }}>
-            {['day1', 'day2'].map(d => (
-              <button key={d} onClick={() => setDay(d)} style={{
-                appearance: 'none', border: 'none', cursor: 'pointer',
-                height: 36, paddingInline: 16, borderRadius: 8,
-                background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent',
-                color: day === d ? 'var(--text)' : 'var(--text-faint)',
-                font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase',
-              }}>
-                {d === 'day1' ? 'Day 1' : 'Day 2'}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       {hasElectra && (
-        <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)"/>
+        <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)" showToggle={hasTwoDay}/>
       )}
       {hasAthena && (
-        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)"/>
+        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)" showToggle={hasTwoDay && !hasElectra}/>
       )}
       <div style={{ height: 24 }}/>
     </div>
