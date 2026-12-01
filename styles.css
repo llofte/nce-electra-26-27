@@ -373,7 +373,7 @@ h1, h2, h3, h4 { margin: 0; }
 .day-row .ev.lucy { background: linear-gradient(90deg, rgba(255,109,181,0.08), var(--bg-card) 60%); border-color: rgba(255,109,181,0.22); }
 .day-row .ev.lucy .what .ttl { color: #ffb7da; }
 .day-row .ev .what { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.day-row .ev .what .ttl { font: 800 15px/1.2 'Barlow Condensed'; letter-spacing: .04em; text-transform: uppercase; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-row .ev .what .ttl { font: 800 16px/1.2 'Barlow Condensed'; letter-spacing: .04em; text-transform: uppercase; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-row .ev .what .meta { font-size: 13px; line-height: 1.35; color: var(--text-dim); }
 .day-row .ev .time { font: 700 13px/1 'JetBrains Mono', monospace; color: var(--text-dim); white-space: nowrap; flex-shrink: 0; align-self: flex-start; }
 
@@ -695,7 +695,7 @@ h1, h2, h3, h4 { margin: 0; }
 /* shared dot colors (used in cells + legend) */
 .dot {
   display: inline-block;
-  width: 6px; height: 6px;
+  width: 7px; height: 7px;
   border-radius: 99px;
   background: var(--gold);
   flex-shrink: 0;
@@ -710,7 +710,7 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* Comp = 5-pt star — larger bounding box to visually match circle dots */
 .dot.comp {
-  width: 9px; height: 9px;
+  width: 10px; height: 10px;
   background: var(--gold);
   border-radius: 0;
   clip-path: polygon(50% 5%, 61.8% 38.2%, 97.5% 38.2%, 68.2% 58.8%, 79.4% 91.8%, 50% 70.6%, 20.6% 91.8%, 31.8% 58.8%, 2.5% 38.2%, 38.2% 38.2%);
