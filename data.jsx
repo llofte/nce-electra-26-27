@@ -187,7 +187,7 @@ function _buildSchedule(competitions, gcalEvents) {
         });
       }
     }
-    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: c.day1Note || c.city, time: '' });
+    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: c.isShowcase ? c.name : `${c.name} · Day 1`, meta: c.day1Note || c.city, time: '' });
     if (c.endDate) {
       filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: c.day2Note || c.city, time: '' });
     }
