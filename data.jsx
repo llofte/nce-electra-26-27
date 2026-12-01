@@ -181,9 +181,9 @@ function _buildSchedule(competitions, gcalEvents) {
         time:  outbound ? outbound.depart : '',
       });
     }
-    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: 'Prelims',          time: '' });
+    filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: c.city, time: '' });
     if (c.endDate) {
-      filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: 'Finals + Awards', time: '' });
+      filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: c.city, time: '' });
     }
   });
 
