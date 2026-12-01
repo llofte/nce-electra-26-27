@@ -114,10 +114,9 @@ function CompOverview({ comp }) {
     <div className="kv">
       <div className="k">{label}</div>
       <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
-        {athenaTime  && <span style={{ color: 'var(--athena)' }}>⚔️ {fmtTime(athenaTime)}</span>}
-        {!electraTime && !athenaTime && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
-        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub}</small>
+        <span style={{ color: 'var(--volt)' }}>⚡️ {electraTime ? fmtTime(electraTime) : 'TBA'}</span>
+        <span style={{ color: 'var(--athena)' }}>⚔️ {athenaTime ? fmtTime(athenaTime) : 'TBA'}</span>
+        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
       </div>
     </div>
   );
@@ -127,15 +126,15 @@ function CompOverview({ comp }) {
     if (isTwoDay) {
       return (
         <div className="kvs three">
-          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat || 'Mat A'}/>
-          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat || 'Mat A'}/>
+          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat}/>
+          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat}/>
           <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
         </div>
       );
     }
     return (
       <div className="kvs">
-        <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={`${fmtDow(D.parse(comp.date))} · ${comp.mat || 'Mat A'}`}/>
+        <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat ? `${fmtDow(D.parse(comp.date))} · ${comp.mat}` : fmtDow(D.parse(comp.date))}/>
         <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
       </div>
     );
