@@ -74,7 +74,7 @@ function _parseGCalEvent(ev) {
     else if (lower.includes('flyer class'))  kind = 'practice';
     else if (lower.includes('gym closed'))   kind = 'gym';
     else if (lower.includes('open gym'))     kind = 'opengym';
-    else if (lower.includes('lucy') || summary.includes('👱🏻‍♀️'))  kind = 'lucy';
+    else if (lower.includes('lucy') || summary.includes('👱'))  kind = 'lucy';
     else if (lower.includes('drive') || summary.includes('🚗') || summary.includes('✈') || summary.includes('🛫') || summary.includes('🛬'))  kind = 'travel';
     else if (lower.includes('cancel'))       kind = 'cancelled';
     else kind = 'other';
