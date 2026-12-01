@@ -69,9 +69,10 @@ function _parseGCalEvent(ev) {
     kind = kindMatch[1];
   } else {
     const lower = summary.toLowerCase();
-    if (lower.includes('practice'))          kind = 'practice';
+    if (summary.startsWith('🤸🏼'))            kind = 'gym';
+    else if (lower.includes('practice'))     kind = 'practice';
     else if (lower.includes('flyer class'))  kind = 'practice';
-    else if (lower.includes('gym closed'))   kind = 'opengym';
+    else if (lower.includes('gym closed'))   kind = 'gym';
     else if (lower.includes('open gym'))     kind = 'opengym';
     else if (lower.includes('lucy') || summary.startsWith('👱🏻‍♀️'))  kind = 'lucy';
     else if (lower.includes('drive') || summary.includes('🚗') || summary.includes('✈') || summary.includes('🛫') || summary.includes('🛬'))  kind = 'travel';
