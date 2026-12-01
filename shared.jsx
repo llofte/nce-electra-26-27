@@ -114,7 +114,10 @@ const D = {
   dow: (d) => d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
   dom: (d) => d.getDate(),
   mon: (d) => d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
-  days: (a, b) => Math.round((b - a) / 86400000),
+  days: (a, b) => {
+    const aDay = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    return Math.round((b - aDay) / 86400000);
+  },
   same: (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(),
   startOfWeek: (d) => {
     const day = d.getDay(); // 0=Sun
