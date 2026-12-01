@@ -74,7 +74,7 @@ function _parseGCalEvent(ev) {
     else if (lower.includes('gym closed'))   kind = 'opengym';
     else if (lower.includes('open gym'))     kind = 'opengym';
     else if (lower.includes('lucy'))         kind = 'lucy';
-    else if (lower.includes('drive'))        kind = 'travel';
+    else if (lower.includes('drive') || summary.includes('🚗') || summary.includes('✈') || summary.includes('🛫') || summary.includes('🛬'))  kind = 'travel';
     else if (lower.includes('cancel'))       kind = 'cancelled';
     else kind = 'other';
   }
