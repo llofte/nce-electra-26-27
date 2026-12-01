@@ -128,14 +128,14 @@ function CompOverview({ comp }) {
         <div className="kvs three">
           <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat}/>
           <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat}/>
-          <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
+          <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub={comp.awardsVenue}/>
         </div>
       );
     }
     return (
       <div className="kvs">
         <PerfKV label="Performance" electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat ? `${fmtDow(D.parse(comp.date))} · ${comp.mat}` : fmtDow(D.parse(comp.date))}/>
-        <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub="Main floor"/>
+        <PerfKV label="Awards" electraTime={awardsTime} athenaTime={awardsTimeA} sub={comp.awardsVenue}/>
       </div>
     );
   };
