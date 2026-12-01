@@ -180,7 +180,7 @@ function usePersistentState(key, defaultValue) {
 }
 
 Object.assign(window, {
-  Icon, LightningBolt, AppHeader, BrandMark, ScreenHeader, BottomNav,
+  Icon, LightningBolt, BrandMark, ScreenHeader, BottomNav,
   D, nextComp, countdownTo,
   getCompetitions, getEffectiveToday,
   usePersistentState,
