@@ -84,7 +84,7 @@ function _parseGCalEvent(ev) {
   const meta = desc.replace(/(?:^|\n)kind:\w+/g, '').trim();
 
   const gymLocation = 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States';
-  const result = { date, kind, title: summary, time, meta, location: ev.location || (kind === 'practice' ? gymLocation : '') };
+  const result = { date, kind, title: summary.replace(/\s*\(added\)/gi, '').trim(), time, meta, location: ev.location || (kind === 'practice' ? gymLocation : '') };
   if (summary.startsWith('🦉') || summary.startsWith('⚔️')) result.team = 'athena';
   // Store end date for multi-day all-day events (for Athena practice suppression)
   if (ev.start?.date && ev.end?.date) {
@@ -137,8 +137,8 @@ function _buildSchedule(competitions, gcalEvents) {
     else events.push(e);
   });
 
-  // Drop hidden events (GCal-only, e.g. comp multi-day blocks, performance times) and cancelled practices
-  const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'practice' && cancelledDates.has(e.date)));
+  // Drop hidden events, GCal travel events (app generates these from lucyItinerary), and cancelled practices
+  const filtered = events.filter(e => e.kind !== 'hidden' && e.kind !== 'travel' && !(e.kind === 'practice' && cancelledDates.has(e.date)));
 
   // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
@@ -148,8 +148,8 @@ function _buildSchedule(competitions, gcalEvents) {
       const outbound = c.lucyItinerary?.flights?.outbound;
       filtered.push({
         date:  _iso(travel), kind: 'travel', compId: c.id,
-        title: `Travel → ${c.city.split(',')[0]}`,
-        meta:  outbound ? `${outbound.from} → ${outbound.to}` : '',
+        title: outbound ? `✈️ ${outbound.from} → ${outbound.to}` : `Travel → ${c.city.split(',')[0]}`,
+        meta:  outbound?.airline || '',
         time:  outbound ? outbound.depart : '',
       });
     }

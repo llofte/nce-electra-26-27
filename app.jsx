@@ -117,7 +117,7 @@ function LoadingScreen() {
       <img src="assets/athectra.png" style={{ width:96, height:96, objectFit:'contain', marginBottom:24 }}/>
       <div style={{ fontFamily:'"Anton",sans-serif', fontSize:40, lineHeight:1, letterSpacing:'.03em', textTransform:'uppercase', marginBottom:8, display:'flex', alignItems:'center' }}>
         <span style={{ color:'var(--volt)' }}>ELECTR</span>
-        <span style={{ background:'linear-gradient(90deg, var(--volt) 50%, var(--athena) 50%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>A</span>
+        <span style={{ background:'linear-gradient(90deg, var(--volt) 48%, var(--athena) 48%)', WebkitBackgroundClip:'text', backgroundClip:'text', WebkitTextFillColor:'transparent', color:'transparent' }}>A</span>
         <span style={{ color:'var(--athena)' }}>THENA</span>
       </div>
       <div style={{ fontFamily:'"Barlow Condensed",sans-serif', fontWeight:800, fontSize:12, color:'var(--text-faint)', letterSpacing:'.24em', textTransform:'uppercase', marginBottom:48 }}>

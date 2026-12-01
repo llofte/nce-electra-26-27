@@ -1,5 +1,30 @@
 /* screens.jsx — Home, Calendar, Comps list, Results list */
 
+// ─── Shared helpers ──────────────────────────────────────────
+function _isGymClosed(e) {
+  return e.kind === 'gym' || (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
+}
+function _gymReason(e) {
+  if (e.meta) return e.meta.toLowerCase();
+  if (e.kind === 'gym') {
+    const r = e.title.replace(/^🤸🏼\s*/u, '').replace(/^gym closed[\s\-–]*/i, '').trim();
+    return r ? r.toLowerCase() : '';
+  }
+  return '';
+}
+// For old-format Airtable return travel (title="Travel → Home", meta="IAH → SFO"),
+// display as "✈️ IAH → SFO". New-format outbound (title starts with ✈) passes through unchanged.
+function _travelTitle(e) {
+  if (e.kind !== 'travel') return e.title;
+  if (!e.title.startsWith('✈') && e.meta?.includes('→')) return `✈️ ${e.meta}`;
+  return e.title;
+}
+function _travelMeta(e) {
+  if (e.kind !== 'travel') return e.meta;
+  if (!e.title.startsWith('✈') && e.meta?.includes('→')) return null;
+  return e.meta;
+}
+
 // ============================================================
 // HERO COMPONENTS
 // ============================================================
@@ -159,7 +184,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
           {weekByDate.map(({ date, events: rawEvents }, ri) => {
             const d = D.parse(date);
             const isToday = D.same(d, TODAY);
-            const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
+            const gymClosed = rawEvents.some(e => _isGymClosed(e));
             const events = gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
             const eTtlColor = (e) => {
               if (e.kind === 'comp')   return 'var(--gold-soft)';
@@ -180,15 +205,16 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', minWidth: 0, paddingTop: 1 }}>
                   {events.map((e, i) => {
-                    if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
-                      return <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>— gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}</div>;
+                    if (_isGymClosed(e)) {
+                      const r = _gymReason(e);
+                      return <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>— gym closed —{r && ` ${r}`}</div>;
                     }
                     return (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 7, minHeight: 22 }}>
-                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
+                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 7, minHeight: 22 }}>
+                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={{ marginTop: 3 }}/>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</div>
-                          {(() => { const sub = e.meta || (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                          <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{_travelTitle(e)}</div>
+                          {(() => { const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
                         </div>
                         {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                       </div>
@@ -532,7 +558,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 
   // Helper: filter events for a date — removes Athena practices on gym-closed days
   const filterEvents = (rawEvents) => {
-    const gymClosed = rawEvents.some(e => e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
+    const gymClosed = rawEvents.some(e => _isGymClosed(e));
     return gymClosed ? rawEvents.filter(e => !(e.kind === 'practice' && e.team === 'athena')) : rawEvents;
   };
 
@@ -643,10 +669,11 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
               {events.length === 0 ? (
                 <div style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--text-faint)' }}>Nothing scheduled</div>
               ) : events.map((e, i) => {
-                if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
+                if (_isGymClosed(e)) {
+                  const r = _gymReason(e);
                   return (
                     <div key={i} style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--gold-soft)', lineHeight: 1.4 }}>
-                      — gym closed —{e.meta && ` ${e.meta.toLowerCase()}`}
+                      — gym closed —{r && ` ${r}`}
                     </div>
                   );
                 }
@@ -654,13 +681,13 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                 return (
                   <div key={i}
                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
-                    style={{ display: 'flex', alignItems: 'center', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
-                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
+                    style={{ display: 'flex', alignItems: 'flex-start', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
+                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={{ marginTop: 3 }}/>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {e.title}
+                        {_travelTitle(e)}
                       </div>
-                      {(() => { const sub = e.meta || (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
+                      {(() => { const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null); return sub ? <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div> : null; })()}
                     </div>
                     {e.time && <div style={{ font: '600 11.5px/1 "JetBrains Mono"', color: 'var(--text-faint)', flexShrink: 0 }}>{e.time}</div>}
                   </div>
