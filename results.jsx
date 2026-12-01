@@ -257,9 +257,11 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   }
 
   if (!s) return null;
-  const hasTwoDay = !!s.categories1 && !!s.totals;
+  const isTwoDay = !!s.categories1;
+  const hasDay2Data = !!s.totals;
+  const hasTwoDay = isTwoDay && hasDay2Data;
   const pendingDay2 = !!s.pendingDay2;
-  const activeTotals = (pendingDay2 || !s.totals) ? s.totals1 : s.totals;
+  const activeTotals = (pendingDay2 || !hasDay2Data) ? s.totals1 : s.totals;
   const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
 
   const tabs = [
@@ -288,9 +290,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
               <div className="eyebrow" style={{ marginTop: 4 }}>of {activeTotals.of}</div>
             </div>
             <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
-              <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{pendingDay2 ? 'Day 1 Score' : 'Event Score'}</div>
+              <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{(pendingDay2 || (isTwoDay && !hasDay2Data)) ? 'Day 1 Score' : 'Event Score'}</div>
               <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{activeTotals.final.toFixed(2)}</div>
-              {hasTwoDay && !pendingDay2 && (
+              {isTwoDay && !pendingDay2 && (
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                   <div>
                     <div style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>Day 1</div>
@@ -298,7 +300,10 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
                   </div>
                   <div>
                     <div style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>Day 2</div>
-                    <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals.final.toFixed(2)}</div>
+                    {hasDay2Data
+                      ? <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals.final.toFixed(2)}</div>
+                      : <div style={{ fontSize: 12, color: 'var(--text-faint)', fontStyle: 'italic', marginTop: 3 }}>Not yet available</div>
+                    }
                   </div>
                 </div>
               )}
@@ -323,19 +328,21 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 // ─── Breakdown tab ──────────────────────────────────────
 function ScoreBreakdown({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const hasTwoDay = !!sheet.categories1 && !!sheet.categories;
+  const isTwoDay = !!sheet.categories1;
+  const hasDay2Data = !!sheet.categories;
   const pendingDay2 = !!sheet.pendingDay2;
-  const [day, setDay] = React.useState(hasTwoDay ? 'day1' : 'day2');
-  const activeCats = (hasTwoDay && day === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
+  const [day, setDay] = React.useState(isTwoDay ? 'day1' : 'day2');
+  const showD2Placeholder = isTwoDay && !hasDay2Data && !pendingDay2 && day === 'day2';
+  const activeCats = (isTwoDay && day === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
   const cats = activeCats;
-  const dedCards = hasTwoDay && day === 'day1' ? (sheet.deductionCards1 || []) : (sheet.deductionCards || []);
+  const dedCards = isTwoDay && day === 'day1' ? (sheet.deductionCards1 || []) : (sheet.deductionCards || []);
   const switchDay = (d) => setDay(d);
 
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 var(--pad-x) 10px' }}>
         <div className="eyebrow">Category Breakdown</div>
-        {hasTwoDay && !pendingDay2 && (
+        {isTwoDay && !pendingDay2 && (
           <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2 }}>
             {['day1', 'day2'].map(d => (
               <button key={d} onClick={() => switchDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 36, paddingInline: 14, borderRadius: 8, background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent', color: day === d ? 'var(--text)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
@@ -346,7 +353,11 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
         )}
       </div>
 
-      {[
+      {showD2Placeholder ? (
+        <div style={{ padding: '32px var(--pad-x)', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
+          Day 2 scores not yet available.
+        </div>
+      ) : [
         { label: 'Building',        ids: ['stunts', 'pyramid', 'tosses'], sectionQuote: sheet.sectionNotes?.building },
         { label: 'Tumbling',        ids: ['st', 'rt', 'jumps'],          sectionQuote: sheet.sectionNotes?.tumbling },
         { label: 'Overall Routine', ids: ['rc', 'ft', 'dance', 'show'] },
@@ -481,7 +492,8 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
 function DivisionLeaderboard({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
   const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Medium';
-  const hasTwoDay = !!sheet.categories1;
+  const isTwoDay = !!sheet.categories1;
+  const hasDay2Data = !!sheet.totals;
   const pendingDay2 = !!sheet.pendingDay2;
   const dashCell = (
     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -498,14 +510,14 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
             <tr>
               <th style={{ paddingLeft: 10 }}>#</th>
               <th>Team</th>
-              {hasTwoDay && <th style={{ textAlign: 'center' }}>D1</th>}
-              {hasTwoDay && <th style={{ textAlign: 'center' }}>D2</th>}
-              <th className="r" style={{ paddingRight: 10 }}>{hasTwoDay ? 'Final' : 'Score'}</th>
+              {isTwoDay && <th style={{ textAlign: 'center' }}>D1</th>}
+              {isTwoDay && <th style={{ textAlign: 'center' }}>D2</th>}
+              <th className="r" style={{ paddingRight: 10 }}>{isTwoDay ? 'Final' : 'Score'}</th>
             </tr>
           </thead>
           <tbody>
             {sheet.leaderboard.map(t => {
-              const d2Raw = (hasTwoDay && !pendingDay2) ? (t.score + t.deductions).toFixed(2) : null;
+              const d2Raw = (isTwoDay && hasDay2Data && !pendingDay2) ? (t.score + t.deductions).toFixed(2) : null;
               return (
                 <tr key={t.rank} className={t.us ? 'us' : ''}>
                   <td style={{ paddingLeft: 10 }}>
@@ -515,7 +527,7 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
                     <div className="tname">{t.name}</div>
                     <div className="tgym">{t.gym}</div>
                   </td>
-                  {hasTwoDay && (
+                  {isTwoDay && (
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                       <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{t.score1.toFixed(2)}</div>
                       <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -523,7 +535,7 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
                       </div>
                     </td>
                   )}
-                  {hasTwoDay && (pendingDay2 ? dashCell :
+                  {isTwoDay && (!hasDay2Data || pendingDay2 ? dashCell :
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                       <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{d2Raw}</div>
                       <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -531,10 +543,10 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
                       </div>
                     </td>
                   )}
-                  {pendingDay2 ? dashCell :
+                  {(pendingDay2 && hasDay2Data) ? dashCell :
                     <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
-                      <div className="score" style={{ color: t.us ? accent : 'var(--text)' }}>{t.score.toFixed(2)}</div>
-                      {hasTwoDay
+                      <div className="score" style={{ color: t.us ? accent : 'var(--text)' }}>{(hasDay2Data ? t.score : t.score1).toFixed(2)}</div>
+                      {isTwoDay
                         ? <div style={{ height: 12 }}/>
                         : t.deductions > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions.toFixed(2)}</div>
                       }
@@ -559,17 +571,18 @@ function CompareView({ sheet, team = 'electra' }) {
   const others = sheet.leaderboard.filter(t => !t.us);
   const [pickId, setPick] = React.useState(others[0].name);
   const them = others.find(t => t.name === pickId) || others[0];
-  const [day, setDay] = React.useState('day2');
-
-  const hasTwoDay = !!sheet.categories1;
+  const isTwoDay = !!sheet.categories1;
+  const hasDay2Data = !!sheet.totals;
   const pendingDay2 = !!sheet.pendingDay2;
+  const [day, setDay] = React.useState(isTwoDay && hasDay2Data ? 'day2' : 'day1');
   const activeDay = pendingDay2 ? 'day1' : day;
-  const cats = (hasTwoDay && activeDay === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
-  const usScoreForDay   = (hasTwoDay && activeDay === 'day1') ? us.score1   : us.score;
-  const themScoreForDay = (hasTwoDay && activeDay === 'day1') ? them.score1 : them.score;
-  const dayTotals    = (hasTwoDay && activeDay === 'day1') ? sheet.totals1 : (sheet.totals || sheet.totals1);
-  const theirDayDed = (hasTwoDay && activeDay === 'day1') ? them.deductions1 : them.deductions;
-  const theirDayPS  = (hasTwoDay && activeDay === 'day1') ? them.score1 : them.score;
+  const showD2Placeholder = isTwoDay && !hasDay2Data && !pendingDay2 && activeDay === 'day2';
+  const cats = (isTwoDay && activeDay === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
+  const usScoreForDay   = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? us.score1   : us.score;
+  const themScoreForDay = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? them.score1 : them.score;
+  const dayTotals    = (isTwoDay && activeDay === 'day1') ? sheet.totals1 : (sheet.totals || sheet.totals1);
+  const theirDayDed = (isTwoDay && activeDay === 'day1') ? them.deductions1 : them.deductions;
+  const theirDayPS  = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? them.score1 : them.score;
   const theirDayRS  = (theirDayPS + theirDayDed);
 
   return (
@@ -592,14 +605,14 @@ function CompareView({ sheet, team = 'electra' }) {
 
       <div className="cmp-grid">
         <div className="cmp us" style={team === 'athena' ? { borderColor: 'rgba(52,115,184,0.4)', background: 'linear-gradient(160deg, rgba(52,115,184,0.07), #1c180f)' } : {}}>
-          <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{us.rank}</div>
+          <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{us.rank}</div>
           <div className="nm">{teamLabel}</div>
-          <div className="sc mono" style={{ color: accent }}>{us.score.toFixed(2)}</div>
+          <div className="sc mono" style={{ color: accent }}>{(hasDay2Data ? us.score : us.score1).toFixed(2)}</div>
         </div>
         <div className="cmp">
-          <div className="label">{pendingDay2 ? 'Day 1 ' : ''}Rank #{them.rank}</div>
+          <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{them.rank}</div>
           <div className="nm">{them.name}</div>
-          <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{them.score.toFixed(2)}</div>
+          <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(hasDay2Data ? them.score : them.score1).toFixed(2)}</div>
         </div>
       </div>
 
@@ -610,7 +623,7 @@ function CompareView({ sheet, team = 'electra' }) {
             By Category
             <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-dim)', marginLeft: 8 }}>vs {them.name}</span>
           </div>
-          {hasTwoDay && !pendingDay2 && (
+          {isTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
               {['day1', 'day2'].map(d => (
                 <button key={d} onClick={() => setDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 40, paddingInline: 18, borderRadius: 8, background: activeDay === d ? 'rgba(255,255,255,0.14)' : 'transparent', color: activeDay === d ? 'var(--text)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
@@ -652,6 +665,11 @@ function CompareView({ sheet, team = 'electra' }) {
           </div>
         </div>
 
+        {showD2Placeholder ? (
+          <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
+            Day 2 scores not yet available.
+          </div>
+        ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 9 }}>
           {cats.map(c => {
             const ours = c.judges.reduce((s, j) => s + j.s, 0) / c.judges.length;
@@ -660,8 +678,7 @@ function CompareView({ sheet, team = 'electra' }) {
             const oursPct  = (ours   / c.of) * 100;
             const theirPct = (theirs / c.of) * 100;
             const better = ours >= theirs;
-            // Competitor sub-scores (for legend numbers only)
-            const theirSub = (hasTwoDay && activeDay === 'day1') ? them.catSub1?.[c.id] : them.catSub?.[c.id];
+            const theirSub = (isTwoDay && activeDay === 'day1') ? them.catSub1?.[c.id] : them.catSub?.[c.id];
             const theirDod = theirSub?.dod != null ? theirSub.dod : (c.dod ? theirs * (c.dod.score / ours) : 0);
             const theirMax = theirSub?.max != null ? theirSub.max : (c.max ? theirs * (c.max.score / ours) : 0);
             const theirDe  = Math.max(0, theirs - theirDod - theirMax);
@@ -742,6 +759,7 @@ function CompareView({ sheet, team = 'electra' }) {
             );
           })}
         </div>
+        )}
       </div>
       <div style={{ height: 24 }}/>
     </>

@@ -399,7 +399,7 @@ function CompSchedule({ comp }) {
           rows={comp.schedule.day1 || []}
           isShowcase={comp.isShowcase}
         />
-        {comp.schedule.day2 && (
+        {comp.schedule.day2 ? (
           <>
             <div style={{ height: 8 }}/>
             <ScheduleDay
@@ -408,7 +408,18 @@ function CompSchedule({ comp }) {
               isShowcase={comp.isShowcase}
             />
           </>
-        )}
+        ) : (comp.endDate && comp.endDate !== comp.date) ? (
+          <>
+            <div style={{ height: 8 }}/>
+            <div className="section" style={{ paddingTop: 4 }}>
+              <h2 style={{ marginBottom: 8 }}>
+                <span className="title">{`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}</span>
+              </h2>
+              <div className="card empty-mini">Day 2 schedule not yet available.</div>
+              <div style={{ height: 24 }}/>
+            </div>
+          </>
+        ) : null}
       </>
     );
   }
@@ -510,7 +521,9 @@ function CompDivision({ comp }) {
     );
   }
 
-  const hasTwoDay = (comp.division || []).some(t => t.slot2) || (comp.divisionAthena || []).some(t => t.slot2);
+  const isStructural2Day = !!(comp.endDate && comp.endDate !== comp.date);
+  const hasSlot2 = (comp.division || []).some(t => t.slot2) || (comp.divisionAthena || []).some(t => t.slot2);
+  const hasTwoDay = isStructural2Day || hasSlot2;
 
   const parseMin = (s) => {
     if (!s) return 9999;
@@ -561,7 +574,7 @@ function CompDivision({ comp }) {
                 <div className="nm" style={t.us ? { color: accentColor } : undefined}>{t.name}</div>
                 <div className="gm">{t.gym}</div>
               </div>
-              <div className="time">{day === 'day2' ? (t.slot2 || t.slot) : t.slot}</div>
+              <div className="time">{day === 'day2' ? (t.slot2 || '—') : t.slot}</div>
             </div>
           ))}
         </div>
