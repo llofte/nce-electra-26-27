@@ -257,9 +257,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   }
 
   if (!s) return null;
-  const hasTwoDay = !!s.categories1;
+  const hasTwoDay = !!s.categories1 && !!s.totals;
   const pendingDay2 = !!s.pendingDay2;
-  const activeTotals = pendingDay2 ? s.totals1 : s.totals;
+  const activeTotals = (pendingDay2 || !s.totals) ? s.totals1 : s.totals;
   const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
 
   const tabs = [
@@ -323,7 +323,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 // ─── Breakdown tab ──────────────────────────────────────
 function ScoreBreakdown({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const hasTwoDay = !!sheet.categories1;
+  const hasTwoDay = !!sheet.categories1 && !!sheet.categories;
   const pendingDay2 = !!sheet.pendingDay2;
   const [day, setDay] = React.useState(hasTwoDay ? 'day1' : 'day2');
   const activeCats = (hasTwoDay && day === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
