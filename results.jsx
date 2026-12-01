@@ -133,8 +133,8 @@ function ResultRow({ comp, onOpen }) {
           {hasA && (
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
               {aPlace
-                ? <span style={{ font: '400 24px/1 Anton', color: 'var(--athena)' }}>🦉 {aPlace}<sup style={{ fontSize: 13 }}>{suf(aPlace)}</sup></span>
-                : <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>🦉</span>
+                ? <span style={{ font: '400 24px/1 Anton', color: 'var(--athena)' }}>⚔️ {aPlace}<sup style={{ fontSize: 13 }}>{suf(aPlace)}</sup></span>
+                : <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>⚔️</span>
               }
               <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--athena)' }}>{comp.scoreAthena.toFixed(2)}</span>
             </div>
@@ -202,7 +202,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     <div style={{ display: 'flex', margin: '0 var(--pad-x) 12px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 12, padding: 3 }}>
       {[
         { id: 'electra', label: '⚡️ Electra', activeBg: 'rgba(255,254,101,0.14)', color: 'var(--volt)' },
-        { id: 'athena',  label: '🦉 Athena',  activeBg: 'rgba(52,115,184,0.18)',  color: 'var(--athena)' },
+        { id: 'athena',  label: '⚔️ Athena',  activeBg: 'rgba(52,115,184,0.18)',  color: 'var(--athena)' },
       ].map(t => (
         <button key={t.id} onClick={() => setActiveTeam(t.id)} style={{
           flex: 1, appearance: 'none', border: 'none', cursor: 'pointer',

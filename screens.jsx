@@ -157,7 +157,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
           </div>
           {/* Athena card */}
           <div style={{ flex: 1, background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '10px 12px' }}>
-            <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--athena)', marginBottom: 8 }}>🦉 Athena</div>
+            <div style={{ font: '800 11px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--athena)', marginBottom: 8 }}>⚔️ Athena</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
               <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
                 <div className="l" style={{ font: '800 min(11px,3.5vw)/1 "Barlow Condensed"', letterSpacing: '.18em', color: 'var(--text-faint)', textTransform: 'uppercase' }}>Recent</div>

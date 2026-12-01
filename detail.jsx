@@ -65,7 +65,7 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
                 : comp.status === 'past'
                   ? <>
                       {comp.placement && <span style={{ color: 'var(--volt)' }}>⚡️ {comp.placement}/{comp.of || 8}</span>}
-                      {comp.placementAthena && <>{comp.placement ? ' · ' : ''}<span style={{ color: 'var(--athena)' }}>🦉 {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
+                      {comp.placementAthena && <>{comp.placement ? ' · ' : ''}<span style={{ color: 'var(--athena)' }}>⚔️ {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
                       {!comp.placement && !comp.placementAthena && 'Past'}
                     </>
                   : daysOut === 0 ? 'COMPETITION DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`}
@@ -115,7 +115,7 @@ function CompOverview({ comp }) {
       <div className="k">{label}</div>
       <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {electraTime && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(electraTime)}</span>}
-        {athenaTime  && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(athenaTime)}</span>}
+        {athenaTime  && <span style={{ color: 'var(--athena)' }}>⚔️ {fmtTime(athenaTime)}</span>}
         {!electraTime && !athenaTime && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
         <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub}</small>
       </div>
@@ -137,7 +137,7 @@ function CompOverview({ comp }) {
                 <div className="k">{`Awards · ${fmtDow(D.parse(comp.endDate))}`}</div>
                 <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', gap: 16 }}>
                   {awardsTime  && <span style={{ color: 'var(--volt)' }}>⚡️ {fmtTime(awardsTime)}</span>}
-                  {awardsTimeA && <span style={{ color: 'var(--athena)' }}>🦉 {fmtTime(awardsTimeA)}</span>}
+                  {awardsTimeA && <span style={{ color: 'var(--athena)' }}>⚔️ {fmtTime(awardsTimeA)}</span>}
                   {!awardsTime && !awardsTimeA && <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>TBA</span>}
                   <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2, alignSelf: 'center' }}>Main floor</small>
                 </div>
@@ -402,14 +402,6 @@ function CompSchedule({ comp }) {
     );
   }
 
-  const filterRows = (rows) => {
-    if (!comp.isShowcase) return rows;
-    return rows.filter(r => {
-      const w = r.what.toUpperCase();
-      return w.includes('ARRIVAL') || w.includes('PERFORMANCE') || w.includes('DISMISSAL');
-    });
-  };
-
   // Two-day schedule shape: { day1: [...], day2: [...] }
   const isTwoDay = !Array.isArray(comp.schedule) && (comp.schedule.day1 || comp.schedule.day2);
   if (isTwoDay) {
@@ -419,14 +411,16 @@ function CompSchedule({ comp }) {
       <>
         <ScheduleDay
           label={`Day 1 · ${D.dow(startD)} ${D.mon(startD)} ${D.dom(startD)}`}
-          rows={filterRows(comp.schedule.day1 || [])}
+          rows={comp.schedule.day1 || []}
+          isShowcase={comp.isShowcase}
         />
         {comp.schedule.day2 && (
           <>
             <div style={{ height: 24 }}/>
             <ScheduleDay
               label={`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}
-              rows={filterRows(comp.schedule.day2)}
+              rows={comp.schedule.day2}
+              isShowcase={comp.isShowcase}
             />
           </>
         )}
@@ -435,10 +429,10 @@ function CompSchedule({ comp }) {
   }
 
   // Legacy flat schedule
-  return <ScheduleDay rows={filterRows(comp.schedule)}/>;
+  return <ScheduleDay rows={comp.schedule} isShowcase={comp.isShowcase}/>;
 }
 
-function ScheduleDay({ label, rows }) {
+function ScheduleDay({ label, rows, isShowcase }) {
   return (
     <div className="section" style={{ paddingTop: label ? 4 : 0 }}>
       {label && (
@@ -448,9 +442,11 @@ function ScheduleDay({ label, rows }) {
       )}
       <div className="card" style={{ padding: '4px 12px' }}>
         {rows.map((s, i) => {
-          const highlight  = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS');
+          const isElectra  = isShowcase && (s.what.toLowerCase().includes('electra') || s.what.includes('⚡'));
+          const isAthena   = isShowcase && s.what.toLowerCase() === 'athena';
+          const highlight  = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS') || isElectra || isAthena;
           const isCall     = s.what.toLowerCase().includes('team call');
-          const teamColor  = s.team === 'athena' ? 'var(--athena)' : s.team === 'electra' ? 'var(--volt)' : 'var(--text)';
+          const teamColor  = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : (s.team === 'athena' ? 'var(--athena)' : s.team === 'electra' ? 'var(--volt)' : 'var(--text)');
           const accent     = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text)';
           const timeColor  = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text-dim)';
           return (
@@ -627,7 +623,18 @@ function CompLive({ comp }) {
 
 // ─── NCE Teams tab (Showcase only) ─────────────────────────
 function ShowcaseTeams({ comp }) {
-  if (!comp.divisionTeams || comp.divisionTeams.length === 0) {
+  // Build from schedule rows, excluding arrival (Team Call) and dismissal
+  const rawRows = [
+    ...(comp.schedule?.day1 || []),
+    ...(comp.schedule?.day2 || []),
+    ...(Array.isArray(comp.schedule) ? comp.schedule : []),
+  ];
+  const teams = rawRows.filter(r => {
+    const w = r.what.toLowerCase();
+    return !w.includes('team call') && !w.includes('dismissal') && !w.includes('arrival');
+  });
+
+  if (teams.length === 0) {
     return (
       <div className="section" style={{ paddingTop: 0 }}>
         <div className="card empty-mini">
@@ -639,21 +646,21 @@ function ShowcaseTeams({ comp }) {
 
   return (
     <div className="section" style={{ paddingTop: 0 }}>
-      <div className="eyebrow" style={{ marginBottom: 10 }}>NCE Elite All Stars · {comp.divisionTeams.length} Teams</div>
+      <div className="eyebrow" style={{ marginBottom: 10 }}>NCE Elite All Stars · {teams.length} Teams</div>
       <div className="card" style={{ padding: 0 }}>
-        {comp.divisionTeams.map((t, i) => {
-          const isElectra = t.team === 'electra';
-          const isAthena  = t.team === 'athena';
+        {teams.map((t, i) => {
+          const isElectra = t.what.toLowerCase().includes('electra') || t.what.includes('⚡');
+          const isAthena  = t.what.toLowerCase() === 'athena';
           const isUs      = isElectra || isAthena;
           const accent    = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : undefined;
+          const name      = t.what.replace(/^PERFORMANCE\s*[—–-]\s*/i, '').trim();
           return (
             <div key={i} className={`team-row ${isUs ? 'us' : ''}`}>
               <div className="badge" style={isUs ? { background: accent, borderColor: accent, color: 'var(--bg)' } : {}}>{i + 1}</div>
               <div className="info">
-                <div className="nm" style={{ color: accent }}>{t.name}</div>
-                <div className="gm">{t.level || t.division || ''}</div>
+                <div className="nm" style={isUs ? { color: accent } : undefined}>{name}</div>
               </div>
-              {t.slot && <div className="time">{t.slot}</div>}
+              <div className="time">{t.t}</div>
             </div>
           );
         })}
