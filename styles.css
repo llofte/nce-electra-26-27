@@ -703,6 +703,7 @@ h1, h2, h3, h4 { margin: 0; }
 .dot.practice              { background: linear-gradient(90deg, var(--volt) 45%, var(--athena) 45%); }
 .dot.practice.practice--electra { background: var(--volt); }
 .dot.practice.practice--athena  { background: var(--athena); }
+.dot.gym      { background: var(--gold); }
 .dot.opengym  { background: var(--gold); }
 .dot.travel   { background: #b478ff; }
 .dot.lucy     { background: #ff6db5; }

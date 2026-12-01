@@ -2,7 +2,7 @@
 
 // ─── Shared helpers ──────────────────────────────────────────
 function _isGymClosed(e) {
-  return e.kind === 'gym' || (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed'));
+  return (e.kind === 'gym' || e.kind === 'opengym') && e.title.toLowerCase().includes('gym closed');
 }
 function _gymReason(e) {
   let r = '';
