@@ -137,8 +137,29 @@ function _buildSchedule(competitions, gcalEvents) {
     else events.push(e);
   });
 
-  // Drop hidden events, GCal travel events (app generates these from lucyItinerary), and cancelled practices
-  const filtered = events.filter(e => e.kind !== 'hidden' && e.kind !== 'travel' && !(e.kind === 'practice' && cancelledDates.has(e.date)));
+  const _MONTHS = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+  const _parseFlightDate = (str, year) => {
+    const m = str && str.match(/([A-Z]{3})\s+(\d+)/);
+    if (!m || _MONTHS[m[1]] === undefined) return null;
+    return _iso(new Date(year, _MONTHS[m[1]], parseInt(m[2])));
+  };
+
+  // Build set of dates where app will auto-generate travel events (suppress matching GCal travel on those dates)
+  const autoTravelDates = new Set();
+  competitions.forEach(c => {
+    if (!c.noTravel) {
+      const d1 = new Date(c.date + 'T00:00:00');
+      autoTravelDates.add(_iso(new Date(d1.getTime() - 86400000)));
+    }
+    const ret = c.lucyItinerary?.flights?.ret;
+    if (ret) {
+      const retDate = _parseFlightDate(ret.date, parseInt(c.date.substring(0, 4)));
+      if (retDate) autoTravelDates.add(retDate);
+    }
+  });
+
+  // Drop hidden events, GCal travel on auto-generated dates, and cancelled practices
+  const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'travel' && autoTravelDates.has(e.date)) && !(e.kind === 'practice' && cancelledDates.has(e.date)));
 
   // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
@@ -152,6 +173,19 @@ function _buildSchedule(competitions, gcalEvents) {
         meta:  outbound?.airline || '',
         time:  outbound ? outbound.depart : '',
       });
+    }
+    // Return flight
+    const ret = c.lucyItinerary?.flights?.ret;
+    if (ret) {
+      const retDate = _parseFlightDate(ret.date, parseInt(c.date.substring(0, 4)));
+      if (retDate) {
+        filtered.push({
+          date: retDate, kind: 'travel', compId: c.id,
+          title: `✈️ ${ret.from} → ${ret.to}`,
+          meta: ret.airline || '',
+          time: ret.depart || '',
+        });
+      }
     }
     filtered.push({ date: c.date,    kind: 'comp', compId: c.id, title: `${c.name} · Day 1`, meta: c.day1Note || c.city, time: '' });
     if (c.endDate) {
