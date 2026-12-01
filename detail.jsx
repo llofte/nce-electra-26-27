@@ -590,7 +590,7 @@ function CompDivision({ comp }) {
         <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)" showToggle={hasTwoDay}/>
       )}
       {hasAthena && (
-        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)" showToggle={hasTwoDay && !hasElectra}/>
+        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)" showToggle={hasTwoDay}/>
       )}
       <div style={{ height: 24 }}/>
     </div>
