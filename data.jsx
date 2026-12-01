@@ -139,35 +139,6 @@ function _buildSchedule(competitions, gcalEvents) {
   // Drop hidden events (GCal-only, e.g. comp multi-day blocks, performance times) and cancelled practices
   const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'practice' && cancelledDates.has(e.date)));
 
-  // Build set of "gym closed" dates to suppress Athena auto-gen (expand multi-day events)
-  const closedDates = new Set();
-  events.forEach(e => {
-    if (e.kind === 'opengym' && e.title.toLowerCase().includes('gym closed')) {
-      closedDates.add(e.date);
-      if (e.endDate) {
-        const s = new Date(e.date + 'T00:00:00');
-        const end = new Date(e.endDate + 'T00:00:00');
-        for (let d = new Date(s); d < end; d.setDate(d.getDate() + 1)) {
-          closedDates.add(_iso(new Date(d)));
-        }
-      }
-    }
-  });
-
-  // Dates where Athena is already explicitly scheduled in GCal
-  const athenaExplicit = new Set(events.filter(e => e.team === 'athena').map(e => e.date));
-
-  // Auto-generate Athena Tue/Thu practices for the full season
-  const athStart = new Date('2026-09-01T00:00:00');
-  const athEnd   = new Date('2027-05-31T00:00:00');
-  for (let d = new Date(athStart); d < athEnd; d.setDate(d.getDate() + 1)) {
-    const dow = d.getDay();
-    if (dow !== 2 && dow !== 4) continue;
-    const ds = _iso(new Date(d));
-    if (cancelledDates.has(ds) || closedDates.has(ds) || athenaExplicit.has(ds)) continue;
-    filtered.push({ date: ds, kind: 'practice', team: 'athena', title: '⚔️ Practice', time: '3 – 5 pm', location: 'Nor Cal Elite\n1919 Monterey Rd, unit-50, San Jose, CA 95112, United States' });
-  }
-
   // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
     if (!c.noTravel) {
