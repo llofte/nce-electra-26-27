@@ -39,9 +39,18 @@ function _json(str) {
 // GOOGLE CALENDAR — schedule events
 // ============================================================
 
-function _fmtTimeRange(startDT, endDT) {
+function _fmtTimeRange(startDT, endDT, tz) {
   const toH = (dt) => {
     const d = new Date(dt);
+    if (tz) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz
+      }).formatToParts(d);
+      const h = parts.find(p => p.type === 'hour')?.value || '12';
+      const m = parts.find(p => p.type === 'minute')?.value || '00';
+      const suffix = (parts.find(p => p.type === 'dayPeriod')?.value || 'am').toLowerCase();
+      return { str: m === '00' ? h : `${h}:${m}`, suffix };
+    }
     let h = d.getHours(), m = d.getMinutes();
     const suffix = h >= 12 ? 'pm' : 'am';
     if (h > 12) h -= 12;
@@ -59,7 +68,7 @@ function _parseGCalEvent(ev) {
   const startRaw = ev.start?.dateTime || ev.start?.date || '';
   const date     = startRaw.substring(0, 10);
   const time     = ev.start?.dateTime && ev.end?.dateTime
-    ? _fmtTimeRange(ev.start.dateTime, ev.end.dateTime)
+    ? _fmtTimeRange(ev.start.dateTime, ev.end.dateTime, ev.start?.timeZone)
     : '';
 
   // Explicit kind/type tag in description takes priority over title inference
