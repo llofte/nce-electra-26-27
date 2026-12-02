@@ -122,20 +122,20 @@ body[data-mobile="1"] .app {
   flex: 1;
   height: 100dvh;
 }
-body[data-mobile="1"] .app {
-  /* push the entire scroll container below the status bar */
+body[data-mobile="1"][data-pwa="1"] .app {
+  /* PWA only: push scroll below the status bar (TopNav not present in PWA) */
   padding-top: max(20px, env(safe-area-inset-top));
 }
 body[data-mobile="1"] .scroll {
-  padding-top: 0; /* handled by .app now */
+  padding-top: 0;
 }
 body[data-mobile="1"][data-pwa="1"] {
-  /* PWA only: scroll port starts at status-bar edge, sticky headers stick at top:0 */
+  /* PWA: scroll starts below status bar, sticky at scroll-top edge */
   --safe-top: 0px;
 }
 body[data-mobile="1"]:not([data-pwa="1"]) {
-  /* Web mode: scroll starts below .app padding-top, so subtract it from TopNav height (52px) */
-  --safe-top: max(0px, 52px - max(20px, env(safe-area-inset-top)));
+  /* Web mode: no .app offset, scroll at y=0, sticky aligns with fixed TopNav bottom */
+  --safe-top: 52px;
 }
 
 /* Wrap that scales the iOS device down to fit smaller viewports */
