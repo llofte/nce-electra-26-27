@@ -373,14 +373,14 @@ function _transformScoresheets(fields) {
 const ATHLETE = {
   name:     'Lucy',
   team:     'Electra',
-  division: 'L2 Senior Medium',
+  division: 'L2 Senior Small',
 };
 
 const TEAM = {
   gym:      'NorCal Elite All-Stars',
   location: 'San Jose, CA',
   team:     'Electra',
-  division: 'Level 2 Senior Medium',
+  division: 'Level 2 Senior Small',
   coach:    'Coach Tay & Coach Reagan',
   season:   '2026–27',
 };
