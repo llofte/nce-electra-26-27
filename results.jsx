@@ -221,7 +221,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     const placement = activeTeam === 'athena' ? comp.placementAthena : comp.placement;
     const score     = activeTeam === 'athena' ? comp.scoreAthena     : comp.score;
     const of        = activeTeam === 'athena' ? comp.ofAthena        : comp.of;
-    const divLabel  = activeTeam === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Medium';
+    const divLabel  = activeTeam === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Small';
     const accent    = activeTeam === 'athena' ? 'var(--athena)'      : 'var(--volt)';
     if (!score) return null;
     const suf = placement === 1 ? 'st' : placement === 2 ? 'nd' : placement === 3 ? 'rd' : 'th';
@@ -274,7 +274,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     <div className="scr">
       <ScreenHeader
         title={resolvedComp.name + ' · Scoresheet'}
-        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${activeTeam === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Medium'}`}
+        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${activeTeam === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
         onBack={onBack}
       />
 
@@ -491,7 +491,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
 // ─── Division leaderboard tab ──────────────────────────
 function DivisionLeaderboard({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Medium';
+  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small';
   const isTwoDay = !!sheet.categories1;
   const hasDay2Data = !!sheet.totals;
   const pendingDay2 = !!sheet.pendingDay2;
@@ -503,7 +503,7 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
   );
   return (
     <div style={{ padding: '0 var(--pad-x) 8px' }}>
-      <div className="eyebrow" style={{ marginBottom: 8 }}>{divLabel} · {sheet.leaderboard.length} teams</div>
+      <div className="eyebrow" style={{ marginBottom: 8 }}>{divLabel} · {sheet.leaderboard.length} {sheet.leaderboard.length === 1 ? 'team' : 'teams'}</div>
       <div className="card" style={{ padding: '4px 0' }}>
         <table className="lb" style={{ fontSize: 14 }}>
           <thead>
@@ -569,12 +569,21 @@ function CompareView({ sheet, team = 'electra' }) {
   const teamLabel = team === 'athena' ? 'Athena' : 'Electra';
   const us = sheet.leaderboard.find(t => t.us);
   const others = sheet.leaderboard.filter(t => !t.us);
-  const [pickId, setPick] = React.useState(others[0].name);
-  const them = others.find(t => t.name === pickId) || others[0];
   const isTwoDay = !!sheet.categories1;
   const hasDay2Data = !!sheet.totals;
   const pendingDay2 = !!sheet.pendingDay2;
+  const [pickId, setPick] = React.useState(others.length > 0 ? others[0].name : '');
   const [day, setDay] = React.useState(isTwoDay && hasDay2Data ? 'day2' : 'day1');
+
+  if (others.length === 0) {
+    return (
+      <div style={{ padding: '48px var(--pad-x)', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
+        No other teams competed in this division.
+      </div>
+    );
+  }
+
+  const them = others.find(t => t.name === pickId) || others[0];
   const activeDay = pendingDay2 ? 'day1' : day;
   const showD2Placeholder = isTwoDay && !hasDay2Data && !pendingDay2 && activeDay === 'day2';
   const cats = (isTwoDay && activeDay === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
