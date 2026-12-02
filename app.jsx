@@ -165,6 +165,8 @@ function App() {
   const [isMobile, setIsMobile] = React.useState(() => {
     const m = window.innerWidth <= 480;
     document.body.dataset.mobile = m ? '1' : '';
+    const installed = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    document.body.dataset.pwa = installed ? '1' : '';
     return m;
   });
 
