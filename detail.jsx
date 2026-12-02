@@ -571,8 +571,15 @@ function CompDivision({ comp }) {
             <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
               <div className="badge" style={t.us ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
               <div className="info">
-                <div className="nm" style={t.us ? { color: accentColor } : undefined}>{t.name}</div>
-                <div className="gm">{t.gym}</div>
+                {(() => {
+                  const sep = t.name ? t.name.indexOf(' - ') : -1;
+                  const gym  = sep > 0 ? t.name.slice(0, sep) : (t.gym || '');
+                  const nm   = sep > 0 ? t.name.slice(sep + 3) : (t.name || '');
+                  return (<>
+                    <div className="nm" style={t.us ? { color: accentColor } : undefined}>{nm}</div>
+                    {gym && <div className="gm">{gym}</div>}
+                  </>);
+                })()}
               </div>
               <div className="time">{day === 'day2' ? (t.slot2 || '—') : t.slot}</div>
             </div>

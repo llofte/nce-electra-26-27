@@ -524,8 +524,15 @@ function DivisionLeaderboard({ sheet, team = 'electra' }) {
                     <span className={`rank r${t.rank}`}>{t.rank}</span>
                   </td>
                   <td>
-                    <div className="tname">{t.name}</div>
-                    <div className="tgym">{t.gym}</div>
+                    {(() => {
+                      const sep = t.name ? t.name.indexOf(' - ') : -1;
+                      const gym = sep > 0 ? t.name.slice(0, sep) : (t.gym || '');
+                      const nm  = sep > 0 ? t.name.slice(sep + 3) : (t.name || '');
+                      return (<>
+                        <div className="tname">{nm}</div>
+                        {gym && <div className="tgym">{gym}</div>}
+                      </>);
+                    })()}
                   </td>
                   {isTwoDay && (
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -599,16 +606,20 @@ function CompareView({ sheet, team = 'electra' }) {
       <div style={{ padding: '0 var(--pad-x) 10px' }}>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Compare vs</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {others.map(t => (
-            <button key={t.name} onClick={() => setPick(t.name)} className="chip" style={{
-              cursor: 'pointer', appearance: 'none',
-              padding: '13px 18px',
-              font: '800 14px/1 "Barlow Condensed"',
-              background: pickId === t.name ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)',
-              color: pickId === t.name ? 'var(--text)' : 'var(--text-dim)',
-              borderColor: pickId === t.name ? 'rgba(255,255,255,0.35)' : 'var(--line)',
-            }}>{t.name}</button>
-          ))}
+          {others.map(t => {
+            const _sep = t.name ? t.name.indexOf(' - ') : -1;
+            const _short = _sep > 0 ? t.name.slice(_sep + 3) : t.name;
+            return (
+              <button key={t.name} onClick={() => setPick(t.name)} className="chip" style={{
+                cursor: 'pointer', appearance: 'none',
+                padding: '13px 18px',
+                font: '800 14px/1 "Barlow Condensed"',
+                background: pickId === t.name ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)',
+                color: pickId === t.name ? 'var(--text)' : 'var(--text-dim)',
+                borderColor: pickId === t.name ? 'rgba(255,255,255,0.35)' : 'var(--line)',
+              }}>{_short}</button>
+            );
+          })}
         </div>
       </div>
 
@@ -620,7 +631,7 @@ function CompareView({ sheet, team = 'electra' }) {
         </div>
         <div className="cmp">
           <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{them.rank}</div>
-          <div className="nm">{them.name}</div>
+          <div className="nm">{(() => { const s = them.name?.indexOf(' - '); return s > 0 ? them.name.slice(s + 3) : them.name; })()}</div>
           <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(hasDay2Data ? them.score : them.score1).toFixed(2)}</div>
         </div>
       </div>
@@ -630,7 +641,7 @@ function CompareView({ sheet, team = 'electra' }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ font: '800 20px/1 "Barlow Condensed"', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text)' }}>
             By Category
-            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-dim)', marginLeft: 8 }}>vs {them.name}</span>
+            <span style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-dim)', marginLeft: 8 }}>vs {(() => { const s = them.name?.indexOf(' - '); return s > 0 ? them.name.slice(s + 3) : them.name; })()}</span>
           </div>
           {isTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
