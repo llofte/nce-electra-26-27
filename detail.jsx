@@ -557,7 +557,7 @@ function CompDivision({ comp }) {
     </div>
   ) : null;
 
-  const DivSection = ({ teams, label, teamCount, accentColor, showToggle }) => {
+  const DivSection = ({ teams, label, teamCount, accentColor, showToggle, usMatch }) => {
     const sorted = sortTeams(teams);
     return (
       <div style={{ marginBottom: 24 }}>
@@ -567,23 +567,22 @@ function CompDivision({ comp }) {
           {showToggle && toggle}
         </div>
         <div className="card" style={{ padding: 0 }}>
-          {sorted.map((t, i) => (
-            <div key={t.id || i} className={`team-row ${t.us ? 'us' : ''}`}>
-              <div className="badge" style={t.us ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
-              <div className="info">
-                {(() => {
-                  const sep = t.name ? t.name.indexOf(' - ') : -1;
-                  const gym  = sep > 0 ? t.name.slice(0, sep) : (t.gym || '');
-                  const nm   = sep > 0 ? t.name.slice(sep + 3) : (t.name || '');
-                  return (<>
-                    <div className="nm" style={t.us ? { color: accentColor } : undefined}>{nm}</div>
-                    {gym && <div className="gm">{gym}</div>}
-                  </>);
-                })()}
+          {sorted.map((t, i) => {
+            const sep  = t.name ? t.name.indexOf(' - ') : -1;
+            const gym  = sep > 0 ? t.name.slice(0, sep) : (t.gym || '');
+            const nm   = sep > 0 ? t.name.slice(sep + 3) : (t.name || '');
+            const isUs = t.us || (usMatch && nm.toLowerCase().includes(usMatch.toLowerCase()));
+            return (
+              <div key={t.id || i} className={`team-row ${isUs ? 'us' : ''}`}>
+                <div className="badge" style={isUs ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
+                <div className="info">
+                  <div className="nm" style={isUs ? { color: accentColor } : undefined}>{nm}</div>
+                  {gym && <div className="gm">{gym}</div>}
+                </div>
+                <div className="time">{day === 'day2' ? (t.slot2 || '—') : t.slot}</div>
               </div>
-              <div className="time">{day === 'day2' ? (t.slot2 || '—') : t.slot}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
@@ -592,10 +591,10 @@ function CompDivision({ comp }) {
   return (
     <div className="section" style={{ paddingTop: 0 }}>
       {hasElectra && (
-        <DivSection teams={comp.division.teams} label={comp.division.label || TEAM.division} teamCount={comp.division.teams.length} accentColor="var(--volt)" showToggle={hasTwoDay}/>
+        <DivSection teams={comp.division.teams} label={comp.division.label || TEAM.division} teamCount={comp.division.teams.length} accentColor="var(--volt)" showToggle={hasTwoDay} usMatch="Electra"/>
       )}
       {hasAthena && (
-        <DivSection teams={comp.divisionAthena.teams} label={comp.divisionAthena.label || 'L1 Senior Medium'} teamCount={comp.divisionAthena.teams.length} accentColor="var(--athena)" showToggle={hasTwoDay}/>
+        <DivSection teams={comp.divisionAthena.teams} label={comp.divisionAthena.label || 'L1 Senior Medium'} teamCount={comp.divisionAthena.teams.length} accentColor="var(--athena)" showToggle={hasTwoDay} usMatch="Athena"/>
       )}
       <div style={{ height: 24 }}/>
     </div>
