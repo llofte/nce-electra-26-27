@@ -508,8 +508,8 @@ function CompDocs({ comp }) {
 function CompDivision({ comp }) {
   const [day, setDay] = React.useState('day1');
 
-  const hasElectra = !!comp.division;
-  const hasAthena  = !!comp.divisionAthena;
+  const hasElectra = !!(comp.division?.teams?.length);
+  const hasAthena  = !!(comp.divisionAthena?.teams?.length);
 
   if (!hasElectra && !hasAthena) {
     return (
@@ -522,7 +522,7 @@ function CompDivision({ comp }) {
   }
 
   const isStructural2Day = !!(comp.endDate && comp.endDate !== comp.date);
-  const hasSlot2 = (comp.division || []).some(t => t.slot2) || (comp.divisionAthena || []).some(t => t.slot2);
+  const hasSlot2 = (comp.division?.teams || []).some(t => t.slot2) || (comp.divisionAthena?.teams || []).some(t => t.slot2);
   const hasTwoDay = isStructural2Day || hasSlot2;
 
   const parseMin = (s) => {
@@ -585,10 +585,10 @@ function CompDivision({ comp }) {
   return (
     <div className="section" style={{ paddingTop: 0 }}>
       {hasElectra && (
-        <DivSection teams={comp.division} label={TEAM.division} teamCount={comp.division.length} accentColor="var(--volt)" showToggle={hasTwoDay}/>
+        <DivSection teams={comp.division.teams} label={comp.division.label || TEAM.division} teamCount={comp.division.teams.length} accentColor="var(--volt)" showToggle={hasTwoDay}/>
       )}
       {hasAthena && (
-        <DivSection teams={comp.divisionAthena} label="L1 Senior Medium" teamCount={comp.divisionAthena.length} accentColor="var(--athena)" showToggle={hasTwoDay}/>
+        <DivSection teams={comp.divisionAthena.teams} label={comp.divisionAthena.label || 'L1 Senior Medium'} teamCount={comp.divisionAthena.teams.length} accentColor="var(--athena)" showToggle={hasTwoDay}/>
       )}
       <div style={{ height: 24 }}/>
     </div>

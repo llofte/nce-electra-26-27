@@ -310,10 +310,12 @@ function _transformCompetitions(fields) {
         if (day1Schedule) comp.schedule.day1 = day1Schedule;
         if (day2Schedule) comp.schedule.day2 = day2Schedule;
       }
-      if (docs)     comp.docs     = docs;
-      if (division) comp.division = division;
-      const divisionAthena = _json(f.divisionAthena);
-      if (divisionAthena) comp.divisionAthena = divisionAthena;
+      if (docs) comp.docs = docs;
+      const _normDiv = (d) => d ? (Array.isArray(d) ? { teams: d } : d) : null;
+      const divE = _normDiv(division);
+      const divA = _normDiv(_json(f.divisionAthena));
+      if (divE) comp.division       = divE;
+      if (divA) comp.divisionAthena = divA;
 
       return comp;
     })
