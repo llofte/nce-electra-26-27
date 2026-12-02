@@ -331,7 +331,7 @@ function App() {
   const webAppInner = (
     <div className="app">
       <TopNav tab={route.tab} setTab={(tab) => setRoute({ tab })}/>
-      <div className="scroll" style={{ paddingTop: 66, paddingBottom: 20 }} key={scrollKey} ref={scrollRef}>
+      <div className="scroll" style={{ paddingTop: 66, paddingBottom: 92 }} key={scrollKey} ref={scrollRef}>
         {body}
       </div>
     </div>
