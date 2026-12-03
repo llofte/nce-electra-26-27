@@ -134,8 +134,8 @@ body[data-mobile="1"][data-pwa="1"] {
   --safe-top: 0px;
 }
 body[data-mobile="1"]:not([data-pwa="1"]) {
-  /* Web mode: no .app offset, scroll at y=0, sticky aligns with fixed TopNav bottom */
-  --safe-top: 52px;
+  /* Web mode: scroll paddingTop=66px, TopNav=52px; sticky viewport_y = paddingTop + top_value = 52 → top_value = -14px */
+  --safe-top: -14px;
 }
 
 /* Wrap that scales the iOS device down to fit smaller viewports */
