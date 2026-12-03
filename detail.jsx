@@ -473,7 +473,7 @@ function ScheduleDay({ label, rows, isShowcase, toggle }) {
                            : isAthena  ? '⚔️ Athena'
                            : (s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS'))
                              ? (teamEmoji ? teamEmoji + ' ' : '') + s.what
-                           : teamEmoji
+                           : (!isArrive && teamEmoji)
                              ? teamEmoji + ' ' + s.what
                            : s.what;
           return (
@@ -618,6 +618,32 @@ function CompDivision({ comp }) {
       {hasAthena && (
         <DivSection teams={comp.divisionAthena.teams} label={comp.divisionAthena.label || 'L1 Senior Medium'} teamCount={comp.divisionAthena.teams.length} accentColor="var(--athena)" showToggle={hasTwoDay} usMatch="Athena"/>
       )}
+      {comp.division?.allNce && (() => {
+        const nceTeams = (day === 'day1' ? comp.division.allNce.day1 : comp.division.allNce.day2) || [];
+        return (
+          <div style={{ marginBottom: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <div style={{ font: '800 18px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--gold-soft)' }}>All NCE Teams</div>
+              <div style={{ font: '700 13px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.16em', color: 'var(--text-faint)' }}>{nceTeams.length} Teams</div>
+            </div>
+            <div className="card" style={{ padding: 0 }}>
+              {nceTeams.map((t, i) => {
+                const accent = t.us === 'electra' ? 'var(--volt)' : t.us === 'athena' ? 'var(--athena)' : null;
+                return (
+                  <div key={i} className={`team-row ${accent ? 'us' : ''}`}>
+                    <div className="badge" style={accent ? { background: accent, borderColor: accent, color: 'var(--bg)' } : {}}>{i + 1}</div>
+                    <div className="info">
+                      <div className="nm" style={accent ? { color: accent } : undefined}>{t.name}</div>
+                      <div className="gm">{t.div} · {t.city}</div>
+                    </div>
+                    <div className="time">{t.t}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
       <div style={{ height: 24 }}/>
     </div>
   );
