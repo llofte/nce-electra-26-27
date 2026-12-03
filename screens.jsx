@@ -682,7 +682,9 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
                   <div key={i}
                     onClick={isLinked ? () => onTapComp(iso, e.compId) : undefined}
                     style={{ display: 'flex', alignItems: sub ? 'flex-start' : 'center', gap: 7, cursor: isLinked ? 'pointer' : 'default', minHeight: 22 }}>
-                    <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={sub ? { marginTop: 4 } : undefined}/>
+                    <span style={{ width: 10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(sub ? { marginTop: 4 } : {}) }}>
+                      <i className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
+                    </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {_travelTitle(e)}
