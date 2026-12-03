@@ -361,6 +361,10 @@ h1, h2, h3, h4 { margin: 0; }
 .day-row .ev.comp { background: linear-gradient(90deg, rgba(212,164,41,0.10), var(--bg-card) 60%); border-color: rgba(212,164,41,0.28); }
 .day-row .ev.comp .what .ttl { color: var(--gold-soft); }
 
+/* Perf — gold star dot + gold border, but default text color (no gold font) */
+.day-row .ev.perf::before { background: var(--gold); box-shadow: 0 0 10px rgba(212,164,41,0.7); }
+.day-row .ev.perf { background: linear-gradient(90deg, rgba(212,164,41,0.10), var(--bg-card) 60%); border-color: rgba(212,164,41,0.28); }
+
 /* Open gym — gold left bar only, no outline */
 .day-row .ev.opengym::before { background: var(--gold); box-shadow: 0 0 8px rgba(212,164,41,0.45); }
 
@@ -714,7 +718,7 @@ h1, h2, h3, h4 { margin: 0; }
 .dot.other    { background: #707070; }
 
 /* Comp = 5-pt star — larger bounding box to visually match circle dots */
-.dot.comp {
+.dot.comp, .dot.perf {
   width: 9px; height: 9px;
   background: var(--gold);
   border-radius: 0;

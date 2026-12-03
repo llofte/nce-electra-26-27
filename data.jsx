@@ -167,8 +167,9 @@ function _buildSchedule(competitions, gcalEvents) {
     }
   });
 
-  // Drop hidden events, GCal travel on auto-generated dates, and cancelled practices
-  const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'travel' && autoTravelDates.has(e.date)) && !(e.kind === 'practice' && cancelledDates.has(e.date)));
+  // Drop hidden events, GCal travel on auto-generated dates, cancelled practices,
+  // and GCal performance/awards events (replaced by Airtable-derived perf events below)
+  const filtered = events.filter(e => e.kind !== 'hidden' && !(e.kind === 'travel' && autoTravelDates.has(e.date)) && !(e.kind === 'practice' && cancelledDates.has(e.date)) && !(e.title && (e.title.includes('Performance @') || e.title.includes('Awards 🏆'))));
 
   // Auto-add comp days + travel from the competitions list
   competitions.forEach(c => {
@@ -212,7 +213,7 @@ function _buildSchedule(competitions, gcalEvents) {
       c.awards                && { iso: c.awards,                title: '⚡️ Awards 🏆' },
       c.awardsAthena          && { iso: c.awardsAthena,          title: '⚔️ Awards 🏆' },
     ].filter(Boolean).forEach(({ iso, title }) => {
-      filtered.push({ date: _perfDate(iso), kind: 'comp', compId: c.id, title, meta: '', time: _perfTime(iso) });
+      filtered.push({ date: _perfDate(iso), kind: 'perf', compId: c.id, title, meta: '', time: _perfTime(iso) });
     });
   });
 
@@ -247,7 +248,7 @@ function _buildSchedule(competitions, gcalEvents) {
     }
   });
 
-  const kindOrder = { comp: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
+  const kindOrder = { comp: 1, perf: 1, practice: 2, lucy: 3, opengym: 4, other: 5 };
   const parseTime = (t) => {
     if (!t) return -1;
     const m = t.match(/^(\d+)(?::(\d+))?/);
