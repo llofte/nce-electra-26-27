@@ -384,6 +384,8 @@ function CompOverview({ comp }) {
 
 // ─── Schedule tab ─────────────────────────────────────────
 function CompSchedule({ comp }) {
+  const [day, setDay] = React.useState('day1');
+
   if (!comp.schedule) {
     return (
       <div className="section" style={{ paddingTop: 0 }}>
@@ -394,48 +396,51 @@ function CompSchedule({ comp }) {
     );
   }
 
-  // Two-day schedule shape: { day1: [...], day2: [...] }
   const isTwoDay = !Array.isArray(comp.schedule) && (comp.schedule.day1 || comp.schedule.day2);
-  if (isTwoDay) {
-    const startD = D.parse(comp.date);
-    const endD   = D.parse(comp.endDate || comp.date);
+
+  if (!isTwoDay) {
+    return <ScheduleDay rows={comp.schedule} isShowcase={comp.isShowcase}/>;
+  }
+
+  const startD  = D.parse(comp.date);
+  const endD    = D.parse(comp.endDate || comp.date);
+  const dateD   = day === 'day1' ? startD : endD;
+  const rows    = (day === 'day1' ? comp.schedule.day1 : comp.schedule.day2) || [];
+  const dayLabel = `${D.dow(dateD)} ${D.mon(dateD)} ${D.dom(dateD)}`;
+
+  const toggle = (
+    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 8, padding: 2, marginLeft: 'auto' }}>
+      {['day1', 'day2'].map(d => (
+        <button key={d} onClick={() => setDay(d)} style={{
+          appearance: 'none', border: 'none', cursor: 'pointer',
+          height: 28, paddingInline: 11, borderRadius: 6,
+          background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent',
+          color: day === d ? 'var(--text)' : 'var(--text-faint)',
+          font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase',
+        }}>
+          {d === 'day1' ? 'D1' : 'D2'}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (rows.length === 0) {
     return (
-      <>
-        <ScheduleDay
-          label={`Day 1 · ${D.dow(startD)} ${D.mon(startD)} ${D.dom(startD)}`}
-          rows={comp.schedule.day1 || []}
-          isShowcase={comp.isShowcase}
-        />
-        {comp.schedule.day2 ? (
-          <>
-            <div style={{ height: 8 }}/>
-            <ScheduleDay
-              label={`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}
-              rows={comp.schedule.day2}
-              isShowcase={comp.isShowcase}
-            />
-          </>
-        ) : (comp.endDate && comp.endDate !== comp.date) ? (
-          <>
-            <div style={{ height: 8 }}/>
-            <div className="section" style={{ paddingTop: 4 }}>
-              <h2 style={{ marginBottom: 8 }}>
-                <span className="title">{`Day 2 · ${D.dow(endD)} ${D.mon(endD)} ${D.dom(endD)}`}</span>
-              </h2>
-              <div className="card empty-mini">Day 2 schedule not yet available.</div>
-              <div style={{ height: 24 }}/>
-            </div>
-          </>
-        ) : null}
-      </>
+      <div className="section" style={{ paddingTop: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <h2 style={{ marginBottom: 0 }}><span className="title">{dayLabel}</span></h2>
+          {toggle}
+        </div>
+        <div className="card empty-mini">Day {day === 'day1' ? '1' : '2'} schedule not yet available.</div>
+        <div style={{ height: 24 }}/>
+      </div>
     );
   }
 
-  // Legacy flat schedule
-  return <ScheduleDay rows={comp.schedule} isShowcase={comp.isShowcase}/>;
+  return <ScheduleDay label={dayLabel} rows={rows} isShowcase={comp.isShowcase} toggle={toggle}/>;
 }
 
-function ScheduleDay({ label, rows, isShowcase }) {
+function ScheduleDay({ label, rows, isShowcase, toggle }) {
   const visibleRows = isShowcase ? rows.filter(s => {
     const w = s.what.toLowerCase();
     return w.includes('team call') || w.includes('dismissal') || w.includes('arrival')
@@ -446,9 +451,12 @@ function ScheduleDay({ label, rows, isShowcase }) {
   return (
     <div className="section" style={{ paddingTop: label ? 4 : 0 }}>
       {label && (
-        <h2 style={{ marginBottom: 8 }}>
-          <span className="title">{label}</span>
-        </h2>
+        toggle
+          ? <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <h2 style={{ marginBottom: 0 }}><span className="title">{label}</span></h2>
+              {toggle}
+            </div>
+          : <h2 style={{ marginBottom: 8 }}><span className="title">{label}</span></h2>
       )}
       <div className="card" style={{ padding: '4px 12px' }}>
         {visibleRows.map((s, i) => {
