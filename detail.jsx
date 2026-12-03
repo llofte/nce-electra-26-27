@@ -133,19 +133,19 @@ function CompOverview({ comp }) {
     if (isTwoDay) {
       const sections = [
         {
-          label: `${fmtDow(D.parse(comp.date)).toUpperCase()} · Day 1${comp.mat ? ' · ' + comp.mat : ''}`,
+          label: `${fmtDow(D.parse(comp.date)).toUpperCase()} · Day 1`,
           items: [
-            perfTimeA && { emoji: '⚔️', color: 'var(--athena)', time: perfTimeA, award: false },
-            perfTime  && { emoji: '⚡️', color: 'var(--volt)',   time: perfTime,  award: false },
+            perfTimeA && { emoji: '⚔️', color: 'var(--athena)', time: perfTimeA, award: false, stage: comp.mat },
+            perfTime  && { emoji: '⚡️', color: 'var(--volt)',   time: perfTime,  award: false, stage: comp.mat },
           ].filter(Boolean).sort((a, b) => a.time - b.time),
         },
         {
           label: `${fmtDow(D.parse(comp.endDate)).toUpperCase()} · Day 2`,
           items: [
-            perf2TimeA  && { emoji: '⚔️', color: 'var(--athena)', time: perf2TimeA,  award: false },
-            perf2Time   && { emoji: '⚡️', color: 'var(--volt)',   time: perf2Time,   award: false },
-            awardsTimeA && { emoji: '🏆', color: 'var(--athena)', time: awardsTimeA, award: true  },
-            awardsTime  && { emoji: '🏆', color: 'var(--volt)',   time: awardsTime,  award: true  },
+            perf2TimeA  && { emoji: '⚔️', color: 'var(--athena)', time: perf2TimeA,  award: false, stage: comp.mat },
+            perf2Time   && { emoji: '⚡️', color: 'var(--volt)',   time: perf2Time,   award: false, stage: comp.mat },
+            awardsTimeA && { emoji: '🏆', color: 'var(--athena)', time: awardsTimeA, award: true,  stage: comp.awardsVenue || comp.mat },
+            awardsTime  && { emoji: '🏆', color: 'var(--volt)',   time: awardsTime,  award: true,  stage: comp.awardsVenue || comp.mat },
           ].filter(Boolean).sort((a, b) => a.time - b.time),
         },
       ].filter(s => s.items.length > 0);
@@ -160,7 +160,10 @@ function CompOverview({ comp }) {
                 {sec.items.map((r, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 10, alignItems: 'center', padding: '11px 12px', borderTop: i > 0 ? '1px solid var(--line)' : 0 }}>
                     <div style={{ font: '700 15px/1 "Barlow Condensed"', letterSpacing: '.02em', color: 'var(--text-dim)' }}>{fmtTime(r.time)}</div>
-                    <div style={{ font: '700 16px/1 "Barlow Condensed"', letterSpacing: '.04em', textTransform: 'uppercase', color: r.color }}>{r.emoji} {r.award ? 'Awards' : 'Performance'}</div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' }}>
+                      <span style={{ font: '700 16px/1 "Barlow Condensed"', letterSpacing: '.04em', textTransform: 'uppercase', color: r.color }}>{r.emoji} {r.award ? 'Awards' : 'Performance'}</span>
+                      {r.stage && <span style={{ font: '500 12px/1 "Manrope"', color: 'var(--text-faint)' }}>{r.stage}</span>}
+                    </div>
                   </div>
                 ))}
               </React.Fragment>
