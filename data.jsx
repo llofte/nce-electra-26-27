@@ -200,6 +200,20 @@ function _buildSchedule(competitions, gcalEvents) {
     if (c.endDate) {
       filtered.push({ date: c.endDate, kind: 'comp', compId: c.id, title: `${c.name} · Day 2`, meta: c.day2Note || c.city, time: '' });
     }
+
+    // Add performance + awards entries with exact times
+    const _perfDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+    const _perfTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+    [
+      c.performance           && { iso: c.performance,           title: '⚡️ Performance' },
+      c.day2Performance       && { iso: c.day2Performance,       title: '⚡️ Performance' },
+      c.performanceAthena     && { iso: c.performanceAthena,     title: '⚔️ Performance' },
+      c.day2PerformanceAthena && { iso: c.day2PerformanceAthena, title: '⚔️ Performance' },
+      c.awards                && { iso: c.awards,                title: '⚡️ Awards 🏆' },
+      c.awardsAthena          && { iso: c.awardsAthena,          title: '⚔️ Awards 🏆' },
+    ].filter(Boolean).forEach(({ iso, title }) => {
+      filtered.push({ date: _perfDate(iso), kind: 'comp', compId: c.id, title, meta: '', time: _perfTime(iso) });
+    });
   });
 
   // Build comp day map for context-aware travel sort positioning
