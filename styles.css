@@ -737,7 +737,7 @@ h1, h2, h3, h4 { margin: 0; }
   line-height: 1;
 }
 /* misc */
-.kvs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 var(--pad-x); }
+.kvs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 var(--pad-x); align-items: start; }
 .kvs.three { grid-template-columns: 1fr 1fr 1fr; }
 .kv  { padding: 12px 10px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; min-width: 0; overflow: hidden; }
 .kv .k { font: 800 11px/1.1 'Barlow Condensed'; letter-spacing: .18em; color: var(--text-faint); text-transform: uppercase; }
