@@ -158,12 +158,10 @@ function CompOverview({ comp }) {
                   <span style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{sec.label}</span>
                 </div>
                 {sec.items.map((r, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 10, alignItems: 'center', padding: '11px 12px', borderTop: i > 0 ? '1px solid var(--line)' : 0 }}>
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 10, alignItems: 'center', padding: '11px 12px', borderTop: i > 0 ? '1px solid var(--line)' : 0 }}>
                     <div style={{ font: '700 15px/1 "Barlow Condensed"', letterSpacing: '.02em', color: 'var(--text-dim)' }}>{fmtTime(r.time)}</div>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' }}>
-                      <span style={{ font: '700 16px/1 "Barlow Condensed"', letterSpacing: '.04em', textTransform: 'uppercase', color: r.color }}>{r.emoji} {r.award ? 'Awards' : 'Performance'}</span>
-                      {r.stage && <span style={{ font: '500 12px/1 "Manrope"', color: 'var(--text-faint)' }}>{r.stage}</span>}
-                    </div>
+                    <div style={{ font: '700 16px/1 "Barlow Condensed"', letterSpacing: '.04em', textTransform: 'uppercase', color: r.color }}>{r.emoji} {r.award ? 'Awards' : 'Performance'}</div>
+                    {r.stage && <div style={{ font: '500 12px/1 "Manrope"', color: 'var(--text-faint)', textAlign: 'right' }}>{r.stage}</div>}
                   </div>
                 ))}
               </React.Fragment>
