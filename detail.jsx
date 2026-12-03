@@ -455,21 +455,30 @@ function ScheduleDay({ label, rows, isShowcase }) {
           const isElectra  = isShowcase && (s.what.toLowerCase().includes('electra') || s.what.includes('⚡'));
           const isAthena   = isShowcase && s.what.toLowerCase() === 'athena';
           const highlight  = s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS') || isElectra || isAthena;
-          const isCall     = s.what.toLowerCase().includes('team call');
           const teamColor  = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : (s.team === 'athena' ? 'var(--athena)' : s.team === 'electra' ? 'var(--volt)' : 'var(--text)');
-          const accent     = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text)';
-          const timeColor  = highlight ? teamColor : isCall ? 'var(--gold-soft)' : 'var(--text-dim)';
-          const label      = isElectra ? '⚡️ Electra' : isAthena ? '⚔️ Athena'
-                           : s.what.startsWith('PERFORMANCE') ? (s.team === 'athena' ? '⚔️ ' : '⚡️ ') + s.what
+          const teamEmoji  = (isElectra || s.team === 'electra') ? '⚡️' : (isAthena || s.team === 'athena') ? '⚔️' : '';
+          const teamName   = s.team === 'athena' ? 'Athena' : s.team === 'electra' ? 'Electra' : '';
+          const isArrive   = s.what.toLowerCase() === 'arrive';
+          const accent     = highlight ? teamColor : 'var(--text)';
+          const timeColor  = highlight ? teamColor : 'var(--text-dim)';
+          const rowLabel   = isElectra ? '⚡️ Electra'
+                           : isAthena  ? '⚔️ Athena'
+                           : (s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS'))
+                             ? (teamEmoji ? teamEmoji + ' ' : '') + s.what
+                           : (!isArrive && teamEmoji && teamName)
+                             ? teamEmoji + ' ' + s.what + ' — ' + teamName
+                           : (isArrive && teamName)
+                             ? s.what + ' — ' + teamName
                            : s.what;
           return (
             <div key={i} style={{
               display: 'grid', gridTemplateColumns: '54px 1fr', gap: 10, alignItems: 'center',
               padding: '12px 0', borderTop: i === 0 ? 0 : '1px solid var(--line)',
+              opacity: s.muted ? 0.28 : 1,
             }}>
               <div className="mono" style={{ fontSize: 15, color: timeColor, fontWeight: 700 }}>{s.t}</div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ font: '700 15px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: accent }}>{label}</div>
+                <div style={{ font: '700 15px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: accent }}>{rowLabel}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{s.who}</div>
               </div>
             </div>
