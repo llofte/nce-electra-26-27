@@ -155,7 +155,7 @@ function CompOverview({ comp }) {
             {sections.map((sec, si) => (
               <React.Fragment key={si}>
                 <div style={{ padding: '7px 12px', background: 'rgba(255,235,180,0.03)', borderTop: si > 0 ? '1px solid var(--line)' : 0, borderBottom: '1px solid var(--line)' }}>
-                  <span style={{ font: '800 10px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{sec.label}</span>
+                  <span style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{sec.label}</span>
                 </div>
                 {sec.items.map((r, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 10, alignItems: 'center', padding: '11px 12px', borderTop: i > 0 ? '1px solid var(--line)' : 0 }}>
