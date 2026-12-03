@@ -210,7 +210,9 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
                     const sub = _travelMeta(e) ?? (e.location && !e.location.startsWith('Nor Cal Elite') ? e.location.split('\n')[0] : null);
                     return (
                       <div key={i} style={{ display: 'flex', alignItems: sub ? 'flex-start' : 'center', gap: 7, minHeight: 22 }}>
-                        <span className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`} style={sub ? { marginTop: 4 } : undefined}/>
+                        <span style={{ width: 10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...(sub ? { marginTop: 4 } : {}) }}>
+                          <i className={`dot ${e.kind === 'practice' ? (e.team === 'athena' ? 'practice practice--athena' : 'practice practice--electra') : e.kind}`}/>
+                        </span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ font: '700 13px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: eTtlColor(e), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{_travelTitle(e)}</div>
                           {sub && <div style={{ fontSize: 11.5, color: 'var(--text-faint)', marginTop: 1, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
