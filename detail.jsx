@@ -128,33 +128,44 @@ function CompOverview({ comp }) {
     );
   };
 
-  const SundayKV = ({ label, electraPerf, athenaPerf, electraAwards, athenaAwards, sub }) => {
-    const items = [
-      { emoji: '⚔️', color: 'var(--athena)', time: athenaPerf,   isAward: false },
-      { emoji: '⚔️', color: 'var(--athena)', time: athenaAwards, isAward: true  },
-      { emoji: '⚡️', color: 'var(--volt)',   time: electraPerf,  isAward: false },
-      { emoji: '⚡️', color: 'var(--volt)',   time: electraAwards,isAward: true  },
-    ].filter(r => r.time).sort((a, b) => a.time - b.time);
-    return (
-      <div className="kv">
-        <div className="k">{label}</div>
-        <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {items.map((r, i) => (
-            <span key={i} style={{ color: r.color }}>{r.isAward ? '🏆' : r.emoji} {fmtTime(r.time)}</span>
-          ))}
-          <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
-        </div>
-      </div>
-    );
-  };
-
   const TimesKV = () => {
     if (!(perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA)) return null;
     if (isTwoDay) {
+      const sections = [
+        {
+          label: `${fmtDow(D.parse(comp.date)).toUpperCase()} · Day 1${comp.mat ? ' · ' + comp.mat : ''}`,
+          items: [
+            perfTimeA && { emoji: '⚔️', color: 'var(--athena)', time: perfTimeA, award: false },
+            perfTime  && { emoji: '⚡️', color: 'var(--volt)',   time: perfTime,  award: false },
+          ].filter(Boolean).sort((a, b) => a.time - b.time),
+        },
+        {
+          label: `${fmtDow(D.parse(comp.endDate)).toUpperCase()} · Day 2`,
+          items: [
+            perf2TimeA  && { emoji: '⚔️', color: 'var(--athena)', time: perf2TimeA,  award: false },
+            perf2Time   && { emoji: '⚡️', color: 'var(--volt)',   time: perf2Time,   award: false },
+            awardsTimeA && { emoji: '🏆', color: 'var(--athena)', time: awardsTimeA, award: true  },
+            awardsTime  && { emoji: '🏆', color: 'var(--volt)',   time: awardsTime,  award: true  },
+          ].filter(Boolean).sort((a, b) => a.time - b.time),
+        },
+      ].filter(s => s.items.length > 0);
       return (
-        <div className="kvs">
-          <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat}/>
-          <SundayKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraPerf={perf2Time} athenaPerf={perf2TimeA} electraAwards={awardsTime} athenaAwards={awardsTimeA} sub={comp.mat}/>
+        <div style={{ padding: '0 var(--pad-x)' }}>
+          <div className="card" style={{ padding: 0 }}>
+            {sections.map((sec, si) => (
+              <React.Fragment key={si}>
+                <div style={{ padding: '7px 12px', background: 'rgba(255,235,180,0.03)', borderTop: si > 0 ? '1px solid var(--line)' : 0, borderBottom: '1px solid var(--line)' }}>
+                  <span style={{ font: '800 10px/1 "Barlow Condensed"', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{sec.label}</span>
+                </div>
+                {sec.items.map((r, i) => (
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 10, alignItems: 'center', padding: '11px 12px', borderTop: i > 0 ? '1px solid var(--line)' : 0 }}>
+                    <div style={{ font: '700 15px/1 "Barlow Condensed"', letterSpacing: '.02em', color: 'var(--text-dim)' }}>{fmtTime(r.time)}</div>
+                    <div style={{ font: '700 16px/1 "Barlow Condensed"', letterSpacing: '.04em', textTransform: 'uppercase', color: r.color }}>{r.emoji} {r.award ? 'Awards' : 'Performance'}</div>
+                  </div>
+                ))}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
       );
     }
