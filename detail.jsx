@@ -110,16 +110,23 @@ function CompOverview({ comp }) {
   const fmtTime = (d) => d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
   const fmtDow  = (d) => d ? d.toLocaleDateString('en-US', { weekday: 'short' }) : '';
 
-  const PerfKV = ({ label, electraTime, athenaTime, sub }) => (
-    <div className="kv">
-      <div className="k">{label}</div>
-      <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ color: 'var(--volt)' }}>⚡️ {electraTime ? fmtTime(electraTime) : 'TBA'}</span>
-        <span style={{ color: 'var(--athena)' }}>⚔️ {athenaTime ? fmtTime(athenaTime) : 'TBA'}</span>
-        <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
+  const PerfKV = ({ label, electraTime, athenaTime, sub }) => {
+    const e = { emoji: '⚡️', color: 'var(--volt)', time: electraTime };
+    const a = { emoji: '⚔️', color: 'var(--athena)', time: athenaTime };
+    const rows = (electraTime && athenaTime) ? (electraTime <= athenaTime ? [e, a] : [a, e])
+               : (athenaTime && !electraTime) ? [a, e] : [e, a];
+    return (
+      <div className="kv">
+        <div className="k">{label}</div>
+        <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {rows.map(r => (
+            <span key={r.emoji} style={{ color: r.color }}>{r.emoji} {r.time ? fmtTime(r.time) : 'TBA'}</span>
+          ))}
+          <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const TimesKV = () => {
     if (!(perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA)) return null;
