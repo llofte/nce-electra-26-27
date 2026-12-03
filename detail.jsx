@@ -128,14 +128,33 @@ function CompOverview({ comp }) {
     );
   };
 
+  const SundayKV = ({ label, electraPerf, athenaPerf, electraAwards, athenaAwards, sub }) => {
+    const items = [
+      { emoji: '⚔️', color: 'var(--athena)', time: athenaPerf,   isAward: false },
+      { emoji: '⚔️', color: 'var(--athena)', time: athenaAwards, isAward: true  },
+      { emoji: '⚡️', color: 'var(--volt)',   time: electraPerf,  isAward: false },
+      { emoji: '⚡️', color: 'var(--volt)',   time: electraAwards,isAward: true  },
+    ].filter(r => r.time).sort((a, b) => a.time - b.time);
+    return (
+      <div className="kv">
+        <div className="k">{label}</div>
+        <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {items.map((r, i) => (
+            <span key={i} style={{ color: r.color }}>{r.emoji}{r.isAward ? ' 🏆' : ''} {fmtTime(r.time)}</span>
+          ))}
+          <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
+        </div>
+      </div>
+    );
+  };
+
   const TimesKV = () => {
     if (!(perfTime || perf2Time || awardsTime || awardsTimeA || perfTimeA || perf2TimeA)) return null;
     if (isTwoDay) {
       return (
-        <div className="kvs three">
+        <div className="kvs">
           <PerfKV label={`Day 1 · ${fmtDow(D.parse(comp.date))}`} electraTime={perfTime} athenaTime={perfTimeA} sub={comp.mat}/>
-          <PerfKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraTime={perf2Time} athenaTime={perf2TimeA} sub={comp.mat}/>
-          <PerfKV label={`Awards · ${fmtDow(D.parse(comp.endDate))}`} electraTime={awardsTime} athenaTime={awardsTimeA} sub={comp.awardsVenue}/>
+          <SundayKV label={`Day 2 · ${fmtDow(D.parse(comp.endDate))}`} electraPerf={perf2Time} athenaPerf={perf2TimeA} electraAwards={awardsTime} athenaAwards={awardsTimeA} sub={comp.mat}/>
         </div>
       );
     }
