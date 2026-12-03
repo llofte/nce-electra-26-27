@@ -465,10 +465,8 @@ function ScheduleDay({ label, rows, isShowcase }) {
                            : isAthena  ? '⚔️ Athena'
                            : (s.what.startsWith('PERFORMANCE') || s.what.startsWith('AWARDS'))
                              ? (teamEmoji ? teamEmoji + ' ' : '') + s.what
-                           : (!isArrive && teamEmoji && teamName)
-                             ? teamEmoji + ' ' + s.what + ' — ' + teamName
-                           : (isArrive && teamName)
-                             ? s.what + ' — ' + teamName
+                           : teamEmoji
+                             ? teamEmoji + ' ' + s.what
                            : s.what;
           return (
             <div key={i} style={{
