@@ -140,7 +140,7 @@ function CompOverview({ comp }) {
         <div className="k">{label}</div>
         <div className="v" style={{ font: '700 14px/1.3 "Barlow Condensed"', letterSpacing: '.03em', marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {items.map((r, i) => (
-            <span key={i} style={{ color: r.color }}>{r.emoji}{r.isAward ? ' 🏆' : ''} {fmtTime(r.time)}</span>
+            <span key={i} style={{ color: r.color }}>{r.isAward ? '🏆' : r.emoji} {fmtTime(r.time)}</span>
           ))}
           <small style={{ font: '500 12px/1.3 "Manrope"', color: 'var(--text-dim)', marginTop: 2 }}>{sub || 'Stage TBA'}</small>
         </div>
