@@ -643,7 +643,7 @@ function CompareView({ sheet, team = 'electra' }) {
         </div>
         <div className="cmp">
           <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{them.rank}</div>
-          <div className="nm">{(() => { const s = them.name?.indexOf(' - '); return s > 0 ? them.name.slice(s + 3) : them.name; })()}</div>
+          <div className="nm">{(them.name || '').replace(/^.+?[\s][–—-][\s]/, '') || them.name}</div>
           <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(hasDay2Data ? them.score : them.score1).toFixed(2)}</div>
         </div>
       </div>
@@ -721,7 +721,7 @@ function CompareView({ sheet, team = 'electra' }) {
               <div key={c.id} style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div style={{ font: '700 14px/1 "Barlow Condensed"', textTransform: 'uppercase', letterSpacing: '.04em' }}>{c.name}</div>
-                  <div className="mono" style={{ fontSize: 13, color: better ? accent : '#ff8484' }}>
+                  <div className="mono" style={{ fontSize: 13, color: ours === theirs ? 'var(--text)' : (better ? accent : '#ff8484') }}>
                     {better ? '+' : ''}{(ours - theirs).toFixed(2)}
                   </div>
                 </div>
