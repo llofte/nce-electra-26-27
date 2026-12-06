@@ -198,14 +198,16 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
   const hasElectraData = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || !!(typeof SCORESHEET !== 'undefined' && SCORESHEET) || (comp && !!comp.score);
   const hasAthenaData  = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.athena) || (comp && !!comp.scoreAthena);
-  const showToggle = hasElectraData && hasAthenaData;
+  const hasAllNce      = !!(comp?.nceResults);
+  const showToggle = (hasElectraData && hasAthenaData) || hasAllNce;
 
   const teamToggle = !showToggle ? null : (
     <div style={{ display: 'flex', margin: '0 var(--pad-x) 12px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 12, padding: 3 }}>
       {[
-        { id: 'electra', label: '⚡️ Electra', activeBg: 'rgba(255,254,101,0.14)', color: 'var(--volt)' },
-        { id: 'athena',  label: '⚔️ Athena',  activeBg: 'rgba(52,115,184,0.18)',  color: 'var(--athena)' },
-      ].map(t => (
+        { id: 'electra', label: '⚡️ Electra', activeBg: 'rgba(255,254,101,0.14)', color: 'var(--volt)',   show: hasElectraData },
+        { id: 'athena',  label: '⚔️ Athena',  activeBg: 'rgba(52,115,184,0.18)',  color: 'var(--athena)', show: hasAthenaData },
+        { id: 'allnce',  label: 'All NCE',    activeBg: 'rgba(212,164,41,0.18)',   color: 'var(--gold)',   show: hasAllNce },
+      ].filter(t => t.show).map(t => (
         <button key={t.id} onClick={() => setActiveTeam(t.id)} style={{
           flex: 1, appearance: 'none', border: 'none', cursor: 'pointer',
           height: 38, borderRadius: 9,
@@ -217,6 +219,20 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
       ))}
     </div>
   );
+
+  if (activeTeam === 'allnce' && comp) {
+    return (
+      <div className="scr">
+        <ScreenHeader
+          title={comp.name + ' · All NCE'}
+          sub={[comp.city, D.mon(D.parse(comp.date)) + ' ' + D.dom(D.parse(comp.date))].filter(Boolean).join(' · ')}
+          onBack={onBack}
+        />
+        {teamToggle}
+        <AllNceView comp={comp} />
+      </div>
+    );
+  }
 
   // Minimal view: comp has basic result data but no detailed scoresheet record
   if (!s && comp) {
@@ -274,12 +290,10 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const _eDivLabel  = resolvedComp?.division?.label || '';
   const _aDivLabel  = _allNceList.find(t => t.us === 'athena')?.div || '';
 
-  const hasAllNce = !!(resolvedComp?.nceResults);
   const tabs = [
     { id: 'leaderboard', label: 'Leaderboard' },
     { id: 'breakdown',   label: 'Breakdown' },
     { id: 'compare',     label: 'Compare' },
-    ...(hasAllNce ? [{ id: 'allnce', label: 'All NCE' }] : []),
   ];
 
   return (
@@ -333,7 +347,6 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
       {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={activeTeam}/>}
       {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam} eDivLabel={_eDivLabel} aDivLabel={_aDivLabel}/>}
       {view === 'compare'     && <CompareView sheet={s} team={activeTeam}/>}
-      {view === 'allnce'      && <AllNceView comp={resolvedComp}/>}
     </div>
   );
 }
@@ -812,85 +825,92 @@ function AllNceView({ comp }) {
     );
   }
 
-  const _abbrevGym = (gym) => {
+  const _gymLabel = (gym) => {
     if (!gym) return '';
-    if (gym.includes('San Ramon')) return 'NCE SR';
-    return 'NCE';
-  };
-
-  const _cleanDiv = (div) => {
-    if (!div) return '';
-    return div
-      .replace(/\s+Finals$/i, '')
-      .replace(/\s+-\s+Restrictions$/i, '')
-      .replace(/\s+-\s+D2$/i, '')
-      .trim();
+    const abbrev = gym.includes('San Ramon') ? 'NCE SR' : 'NCE';
+    const city   = gym.includes('San Ramon') ? 'San Ramon' : 'San Jose';
+    return abbrev + ' · ' + city;
   };
 
   const sorted = [...rows].sort((a, b) => {
-    if (a.es != null && b.es != null) return b.es - a.es;
-    if (a.es != null) return -1;
-    if (b.es != null) return 1;
+    const aScore = a.es != null ? a.es : (a.es1 != null ? a.es1 : null);
+    const bScore = b.es != null ? b.es : (b.es1 != null ? b.es1 : null);
+    if (aScore != null && bScore != null) return bScore - aScore;
+    if (aScore != null) return -1;
+    if (bScore != null) return 1;
     return 0;
   });
 
+  const isTwoDay  = rows.some(r => r.es1 != null);
+  const hasFinald = rows.some(r => r.es  != null);
+
+  const dash = (
+    <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+      <div style={{ color: 'var(--text-faint)', fontFamily: '"JetBrains Mono"', fontSize: 13 }}>—</div>
+      <div style={{ height: 12 }}/>
+    </td>
+  );
+
   return (
-    <div style={{ padding: '0 var(--pad-x) 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div className="eyebrow" style={{ paddingBottom: 6 }}>All NCE Teams · {comp.name}</div>
-      {sorted.map((row, i) => {
-        const isElectra = row.team === 'Electra';
-        const isAthena  = row.team === 'Athena';
-        const accent    = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : null;
-        const hasScore  = row.es != null;
-        return (
-          <div key={i} style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr auto',
-            alignItems: 'center',
-            gap: 10,
-            padding: '10px 12px',
-            background: 'var(--bg-card)',
-            border: accent ? `1px solid ${accent}` : '1px solid var(--line)',
-            borderRadius: 10,
-          }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <div style={{
-                  font: '700 14px/1 "Barlow Condensed"',
-                  textTransform: 'uppercase',
-                  letterSpacing: '.04em',
-                  color: accent || 'var(--text)',
-                }}>{row.team}</div>
-                <div style={{
-                  font: '700 11px/1 "Barlow Condensed"',
-                  letterSpacing: '.1em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-faint)',
-                  opacity: 0.75,
-                }}>{_abbrevGym(row.gym)}</div>
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 2 }}>{_cleanDiv(row.div)}</div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              {hasScore ? (
-                <>
-                  <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: accent || 'var(--text)', lineHeight: 1 }}>
-                    {row.es.toFixed(4)}
-                  </div>
-                  {row.rank != null && (
-                    <div className="eyebrow" style={{ marginTop: 2 }}>
-                      {row.rank}<sup style={{ fontSize: 8 }}>{row.rank === 1 ? 'st' : row.rank === 2 ? 'nd' : row.rank === 3 ? 'rd' : 'th'}</sup>
-                      {row.of ? ` of ${row.of}` : ''}
-                    </div>
+    <div style={{ padding: '0 var(--pad-x) 24px' }}>
+      <div className="eyebrow" style={{ marginBottom: 8 }}>{rows.length} teams · NorCal Elite</div>
+      <div className="card" style={{ padding: '4px 0' }}>
+        <table className="lb" style={{ fontSize: 14 }}>
+          <thead>
+            <tr>
+              <th style={{ paddingLeft: 10 }}>#</th>
+              <th>Team</th>
+              {isTwoDay  && <th style={{ textAlign: 'center' }}>D1</th>}
+              {isTwoDay  && <th style={{ textAlign: 'center' }}>Final</th>}
+              {!isTwoDay && <th className="r" style={{ paddingRight: 10 }}>Score</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((row, i) => {
+              const isElectra  = row.team === 'Electra';
+              const isAthena   = row.team === 'Athena';
+              const rowClass   = isElectra ? 'us electra' : isAthena ? 'us athena' : '';
+              const accent     = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text)';
+              const accentDim  = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text-dim)';
+              const finalScore = row.es   != null ? row.es.toFixed(4)  : null;
+              const d1Score    = row.es1  != null ? row.es1.toFixed(4) : null;
+              const dispScore  = !isTwoDay ? (row.es != null ? row.es.toFixed(4) : null) : null;
+              return (
+                <tr key={i} className={rowClass}>
+                  <td style={{ paddingLeft: 10 }}>
+                    <span className={`rank r${row.rank}`}>{row.rank ?? '—'}</span>
+                  </td>
+                  <td>
+                    <div className="tname" style={{ color: accent }}>{row.team}</div>
+                    <div className="tgym">{_gymLabel(row.gym)}</div>
+                  </td>
+                  {isTwoDay && (d1Score
+                    ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                        <div className="mono" style={{ fontSize: 14, color: accentDim }}>{d1Score}</div>
+                        <div style={{ height: 12 }}/>
+                      </td>
+                    : dash
                   )}
-                </>
-              ) : (
-                <div style={{ font: '700 20px/1 "JetBrains Mono"', color: 'var(--text-faint)' }}>—</div>
-              )}
-            </div>
-          </div>
-        );
-      })}
+                  {isTwoDay && (finalScore
+                    ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                        <div className="mono" style={{ fontSize: 14, color: accentDim }}>{finalScore}</div>
+                        <div style={{ height: 12 }}/>
+                      </td>
+                    : dash
+                  )}
+                  {!isTwoDay && (dispScore
+                    ? <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
+                        <div className="score" style={{ color: accent }}>{dispScore}</div>
+                        <div style={{ height: 12 }}/>
+                      </td>
+                    : dash
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
