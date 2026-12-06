@@ -370,7 +370,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
         {isTwoDay && !pendingDay2 && (
           <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2 }}>
             {['day1', 'day2'].map(d => (
-              <button key={d} onClick={() => switchDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 36, paddingInline: 14, borderRadius: 8, background: day === d ? 'rgba(212,164,41,0.18)' : 'transparent', color: day === d ? 'var(--gold)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
+              <button key={d} onClick={() => switchDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 36, paddingInline: 14, borderRadius: 8, background: day === d ? '#d4a429' : 'transparent', color: day === d ? '#0a0907' : 'rgba(245,240,227,0.40)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
                 {d === 'day1' ? 'Day 1' : 'Day 2'}
               </button>
             ))}
@@ -671,7 +671,7 @@ function CompareView({ sheet, team = 'electra' }) {
           {isTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
               {['day1', 'day2'].map(d => (
-                <button key={d} onClick={() => setDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 40, paddingInline: 18, borderRadius: 8, background: activeDay === d ? 'rgba(212,164,41,0.18)' : 'transparent', color: activeDay === d ? 'var(--gold)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
+                <button key={d} onClick={() => setDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 40, paddingInline: 18, borderRadius: 8, background: activeDay === d ? '#d4a429' : 'transparent', color: activeDay === d ? '#0a0907' : 'rgba(245,240,227,0.40)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
                   {d === 'day1' ? 'D1' : 'D2'}
                 </button>
               ))}
@@ -697,7 +697,7 @@ function CompareView({ sheet, team = 'electra' }) {
             <div style={{ background: 'var(--line)', margin: '0 0' }}/>
             {/* Competitor side */}
             <div style={{ paddingLeft: 12 }}>
-              <div style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: 7 }}>{them.name}</div>
+              <div style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: 7 }}>{(them.name || '').split(' - ').pop()}</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }}>
                 {[['RS', theirDayRS.toFixed(2)], ['DED', theirDayDed === 0 ? '0' : '−' + theirDayDed.toFixed(2)], ['PS', theirDayPS.toFixed(2)]].map(([lbl, val]) => (
                   <div key={lbl}>
