@@ -369,6 +369,8 @@ function _transformScoresheets(fields) {
 
     const deductionCards = _json(f.deductionCards);
     if (deductionCards) sheet.deductionCards = deductionCards;
+    const deductionCards2 = _json(f.deductionCards2);
+    if (deductionCards2) sheet.deductionCards2 = deductionCards2;
 
     if (f.sectionNotesBuilding || f.sectionNotesTumbling) {
       sheet.sectionNotes = {
