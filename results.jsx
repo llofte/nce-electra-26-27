@@ -215,24 +215,11 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
           background: activeTeam === t.id ? t.activeBg : 'transparent',
           color: activeTeam === t.id ? t.color : 'var(--text-faint)',
           transition: 'background .15s, color .15s',
+          touchAction: 'manipulation',
         }}>{t.label}</button>
       ))}
     </div>
   );
-
-  if (activeTeam === 'allnce' && comp) {
-    return (
-      <div className="scr">
-        <ScreenHeader
-          title={comp.name + ' · All NCE'}
-          sub={[comp.city, D.mon(D.parse(comp.date)) + ' ' + D.dom(D.parse(comp.date))].filter(Boolean).join(' · ')}
-          onBack={onBack}
-        />
-        {teamToggle}
-        <AllNceView comp={comp} />
-      </div>
-    );
-  }
 
   // Minimal view: comp has basic result data but no detailed scoresheet record
   if (!s && comp) {
@@ -244,6 +231,13 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     const athenaDiv  = allNceTeams.find(t => t.us === 'athena')?.div || '';
     const divLabel   = activeTeam === 'athena' ? athenaDiv : electraDiv;
     const accent    = activeTeam === 'athena' ? 'var(--athena)'      : 'var(--volt)';
+    if (activeTeam === 'allnce') return (
+      <div className="scr">
+        <ScreenHeader title={comp.name + ' · Scoresheet'} sub={[comp.city, D.mon(D.parse(comp.date)) + ' ' + D.dom(D.parse(comp.date))].filter(Boolean).join(' · ')} onBack={onBack}/>
+        {teamToggle}
+        <AllNceView comp={comp}/>
+      </div>
+    );
     if (!score) return null;
     const suf = placement === 1 ? 'st' : placement === 2 ? 'nd' : placement === 3 ? 'rd' : 'th';
     return (
@@ -306,6 +300,8 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
       {teamToggle}
 
+      {activeTeam === 'allnce' ? <AllNceView comp={resolvedComp}/> : <>
+
       {/* big result card */}
       <div style={{ margin: '0 var(--pad-x) 14px' }}>
         <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: activeTeam === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
@@ -340,13 +336,14 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
       <div className="tabs">
         {tabs.map(t => (
-          <button key={t.id} className={view === t.id ? 'on' : ''} onClick={() => setView(t.id)}>{t.label}</button>
+          <button key={t.id} className={view === t.id ? 'on' : ''} onClick={() => setView(t.id)} style={{ touchAction: 'manipulation' }}>{t.label}</button>
         ))}
       </div>
 
       {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={activeTeam}/>}
       {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam} eDivLabel={_eDivLabel} aDivLabel={_aDivLabel}/>}
       {view === 'compare'     && <CompareView sheet={s} team={activeTeam}/>}
+      </>}
     </div>
   );
 }
@@ -825,24 +822,19 @@ function AllNceView({ comp }) {
     );
   }
 
-  const _gymLabel = (gym) => {
-    if (!gym) return '';
-    const abbrev = gym.includes('San Ramon') ? 'NCE SR' : 'NCE';
-    const city   = gym.includes('San Ramon') ? 'San Ramon' : 'San Jose';
-    return abbrev + ' · ' + city;
-  };
+  const _city     = (gym) => gym?.includes('San Ramon') ? 'San Ramon' : gym?.includes('Sacramento') ? 'Sacramento' : 'San Jose';
+  const _cleanDiv = (div) => div ? div.replace(/\s+Finals$/i,'').replace(/\s+-\s+Restrictions$/i,'').replace(/\s+-\s+D2$/i,'').trim() : '';
+
+  const isTwoDay = rows.some(r => r.es1 != null);
 
   const sorted = [...rows].sort((a, b) => {
-    const aScore = a.es != null ? a.es : (a.es1 != null ? a.es1 : null);
-    const bScore = b.es != null ? b.es : (b.es1 != null ? b.es1 : null);
+    const aScore = a.es ?? a.es1 ?? null;
+    const bScore = b.es ?? b.es1 ?? null;
     if (aScore != null && bScore != null) return bScore - aScore;
     if (aScore != null) return -1;
     if (bScore != null) return 1;
     return 0;
   });
-
-  const isTwoDay  = rows.some(r => r.es1 != null);
-  const hasFinald = rows.some(r => r.es  != null);
 
   const dash = (
     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -860,48 +852,57 @@ function AllNceView({ comp }) {
             <tr>
               <th style={{ paddingLeft: 10 }}>#</th>
               <th>Team</th>
-              {isTwoDay  && <th style={{ textAlign: 'center' }}>D1</th>}
-              {isTwoDay  && <th style={{ textAlign: 'center' }}>Final</th>}
-              {!isTwoDay && <th className="r" style={{ paddingRight: 10 }}>Score</th>}
+              {isTwoDay && <th style={{ textAlign: 'center' }}>D1</th>}
+              {isTwoDay && <th style={{ textAlign: 'center' }}>D2</th>}
+              <th className="r" style={{ paddingRight: 10 }}>{isTwoDay ? 'Final' : 'Score'}</th>
             </tr>
           </thead>
           <tbody>
             {sorted.map((row, i) => {
-              const isElectra  = row.team === 'Electra';
-              const isAthena   = row.team === 'Athena';
-              const rowClass   = isElectra ? 'us electra' : isAthena ? 'us athena' : '';
-              const accent     = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text)';
-              const accentDim  = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text-dim)';
-              const finalScore = row.es   != null ? row.es.toFixed(4)  : null;
-              const d1Score    = row.es1  != null ? row.es1.toFixed(4) : null;
-              const dispScore  = !isTwoDay ? (row.es != null ? row.es.toFixed(4) : null) : null;
+              const isElectra   = row.team === 'Electra';
+              const isAthena    = row.team === 'Athena';
+              const rowClass    = isElectra ? 'us electra' : isAthena ? 'us athena' : '';
+              const accent      = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text-dim)';
+              const scoreAccent = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text)';
+              const d2Raw       = (isTwoDay && row.es != null) ? (row.es + (row.ded || 0)).toFixed(2) : null;
+              const finalScore  = isTwoDay ? row.es : (row.es ?? row.es1);
+              const singleScore = !isTwoDay ? (row.es ?? row.es1) : null;
               return (
                 <tr key={i} className={rowClass}>
                   <td style={{ paddingLeft: 10 }}>
                     <span className={`rank r${row.rank}`}>{row.rank ?? '—'}</span>
                   </td>
                   <td>
-                    <div className="tname" style={{ color: accent }}>{row.team}</div>
-                    <div className="tgym">{_gymLabel(row.gym)}</div>
+                    <div className="tname">{row.team}</div>
+                    <div className="tgym">{_cleanDiv(row.div)} · {_city(row.gym)}</div>
                   </td>
-                  {isTwoDay && (d1Score
+                  {isTwoDay && (row.es1 != null
                     ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                        <div className="mono" style={{ fontSize: 14, color: accentDim }}>{d1Score}</div>
+                        <div className="mono" style={{ fontSize: 14, color: accent }}>{row.es1.toFixed(2)}</div>
                         <div style={{ height: 12 }}/>
                       </td>
                     : dash
                   )}
-                  {isTwoDay && (finalScore
+                  {isTwoDay && (d2Raw
                     ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                        <div className="mono" style={{ fontSize: 14, color: accentDim }}>{finalScore}</div>
-                        <div style={{ height: 12 }}/>
+                        <div className="mono" style={{ fontSize: 14, color: accent }}>{d2Raw}</div>
+                        <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {row.ded > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded.toFixed(2)}</span>}
+                        </div>
                       </td>
                     : dash
                   )}
-                  {!isTwoDay && (dispScore
+                  {isTwoDay && (finalScore != null
                     ? <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
-                        <div className="score" style={{ color: accent }}>{dispScore}</div>
+                        <div className="score" style={{ color: scoreAccent }}>{finalScore.toFixed(2)}</div>
                         <div style={{ height: 12 }}/>
+                      </td>
+                    : dash
+                  )}
+                  {!isTwoDay && (singleScore != null
+                    ? <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
+                        <div className="score" style={{ color: scoreAccent }}>{singleScore.toFixed(2)}</div>
+                        {row.ded > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded.toFixed(2)}</div>}
                       </td>
                     : dash
                   )}
