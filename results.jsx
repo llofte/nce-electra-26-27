@@ -643,7 +643,7 @@ function CompareView({ sheet, team = 'electra' }) {
         </div>
         <div className="cmp">
           <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{them.rank}</div>
-          <div className="nm">{(them.name || '').replace(/^.+?[\s][–—-][\s]/, '') || them.name}</div>
+          <div className="nm">{(them.name || '').split(' - ').pop()}</div>
           <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(hasDay2Data ? them.score : them.score1).toFixed(2)}</div>
         </div>
       </div>
