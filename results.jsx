@@ -357,7 +357,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
         {isTwoDay && !pendingDay2 && (
           <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2 }}>
             {['day1', 'day2'].map(d => (
-              <button key={d} onClick={() => switchDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 36, paddingInline: 14, borderRadius: 8, background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent', color: day === d ? 'var(--text)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
+              <button key={d} onClick={() => switchDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 36, paddingInline: 14, borderRadius: 8, background: day === d ? 'rgba(212,164,41,0.18)' : 'transparent', color: day === d ? 'var(--gold)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
                 {d === 'day1' ? 'Day 1' : 'Day 2'}
               </button>
             ))}
@@ -658,7 +658,7 @@ function CompareView({ sheet, team = 'electra' }) {
           {isTwoDay && !pendingDay2 && (
             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--line)', borderRadius: 10, padding: 2, flexShrink: 0 }}>
               {['day1', 'day2'].map(d => (
-                <button key={d} onClick={() => setDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 40, paddingInline: 18, borderRadius: 8, background: activeDay === d ? 'rgba(255,255,255,0.14)' : 'transparent', color: activeDay === d ? 'var(--text)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
+                <button key={d} onClick={() => setDay(d)} style={{ appearance: 'none', border: 'none', cursor: 'pointer', height: 40, paddingInline: 18, borderRadius: 8, background: activeDay === d ? 'rgba(212,164,41,0.18)' : 'transparent', color: activeDay === d ? 'var(--gold)' : 'var(--text-faint)', font: '800 15px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase' }}>
                   {d === 'day1' ? 'D1' : 'D2'}
                 </button>
               ))}
