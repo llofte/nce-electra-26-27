@@ -727,13 +727,29 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 // ============================================================
 // COMPS LIST SCREEN
 // ============================================================
-function CompsScreen({ tweaks, onOpenComp }) {
+function CompsScreen({ tweaks, onOpenComp, onOpenScore }) {
   const allComps = getCompetitions(tweaks);
-  const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live');
+  const active = allComps.filter(c => {
+    const dts = D.days(TODAY, D.parse(c.date));
+    const dte = D.days(TODAY, D.parse(c.endDate || c.date));
+    return dts <= 0 && dte >= 0;
+  });
+  const activeIds = new Set(active.map(c => c.id));
+  const upcoming = allComps.filter(c => !activeIds.has(c.id) && (c.status === 'upcoming' || c.status === 'live'));
   const past     = allComps.filter(c => c.status === 'past');
   return (
     <div className="scr">
       <ScreenHeader title="Season Events" sub={`Electra · Athena · ${TEAM.season}`}/>
+
+      {active.map(c => (
+        <div key={c.id} style={{ cursor: 'pointer' }} onClick={() => onOpenComp(c.id)}>
+          <CompHero
+            comp={c}
+            daysOut={D.days(TODAY, D.parse(c.date))}
+            onOpenScoresheet={onOpenScore}
+          />
+        </div>
+      ))}
 
       <div className="section">
         <h2>

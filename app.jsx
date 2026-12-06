@@ -303,7 +303,7 @@ function App() {
   } else if (route.tab === 'calendar') {
     body = <CalendarScreen onOpenComp={openComp} savedMonthIdx={calMonthIdx} onMonthChange={setCalMonthIdx}/>;
   } else if (route.tab === 'comps') {
-    body = <CompsScreen tweaks={t} onOpenComp={openComp}/>;
+    body = <CompsScreen tweaks={t} onOpenComp={openComp} onOpenScore={openScore}/>;
   } else if (route.tab === 'results') {
     body = <ResultsScreen tweaks={t} onOpenScoresheet={openScore}/>;
   }

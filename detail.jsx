@@ -52,7 +52,21 @@ function CompDetail({ compId, onBack, onOpenScoresheet }) {
 
 // ─── hero strip on detail ────────────────────────────────────
 function CompHero({ comp, daysOut, onOpenScoresheet }) {
-  const isComp = daysOut <= 7 && daysOut >= 0;
+  const startD = D.parse(comp.date);
+  const endD   = D.parse(comp.endDate || comp.date);
+  const isTwoDay  = !!comp.endDate && comp.endDate !== comp.date;
+  const daysToEnd = D.days(TODAY, endD);
+  const isActive  = daysOut <= 0 && daysToEnd >= 0;
+  const isPastDone = daysToEnd < 0 || comp.status === 'past';
+  const dayNum    = isActive ? (1 - daysOut) : null;
+  const dateRange = (() => {
+    if (!comp.endDate || comp.endDate === comp.date) return `${D.mon(startD)} ${D.dom(startD)}`;
+    if (startD.getMonth() === endD.getMonth()) return `${D.mon(startD)} ${D.dom(startD)}–${D.dom(endD)}`;
+    return `${D.mon(startD)} ${D.dom(startD)}–${D.mon(endD)} ${D.dom(endD)}`;
+  })();
+  const eyebrow = comp.isShowcase
+    ? (isPastDone ? `${dateRange} · COMPLETE` : isActive ? (dayNum > 1 ? `SHOWCASE DAY ${dayNum}` : 'SHOWCASE DAY') : dateRange)
+    : (isActive ? (isTwoDay ? `COMPETITION DAY ${dayNum}` : 'COMPETITION DAY') : isPastDone ? `${dateRange} · COMPLETE` : dateRange);
   return (
     <div style={{ margin: '0 var(--pad-x) 14px' }}>
       <div className="card grunge" style={{ padding: 14, position: 'relative', overflow: 'hidden', ...(comp.isShowcase ? { outline: '1.5px dotted rgba(212,164,41,0.55)', outlineOffset: '-1px' } : {}) }}>
@@ -60,15 +74,7 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
         <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>
-              {comp.isShowcase
-                ? (comp.status === 'past' ? 'Showcase · Complete' : daysOut === 0 ? 'SHOWCASE DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`)
-                : comp.status === 'past'
-                  ? <>
-                      {comp.placement && <span style={{ color: 'var(--volt)' }}>⚡️ {comp.placement}/{comp.of || 8}</span>}
-                      {comp.placementAthena && <>{comp.placement ? ' · ' : ''}<span style={{ color: 'var(--athena)' }}>⚔️ {comp.placementAthena}/{comp.ofAthena || 8}</span></>}
-                      {!comp.placement && !comp.placementAthena && 'Past'}
-                    </>
-                  : daysOut === 0 ? 'COMPETITION DAY' : daysOut < 0 ? 'Past' : `${daysOut} days out`}
+              {eyebrow}
             </div>
             <div style={{ font: '400 26px/1 Anton', textTransform: 'uppercase', marginTop: 6, color: 'var(--text)' }}>
               {comp.name}
@@ -86,7 +92,7 @@ function CompHero({ comp, daysOut, onOpenScoresheet }) {
           const hasA = !!comp.scoreAthena;
           if (!hasE && !hasA) return null;
           return (
-            <button onClick={() => onOpenScoresheet(comp.id, hasE ? 'electra' : 'athena')} className="btn ghost block" style={{ marginTop: 10, position: 'relative', zIndex: 2 }}>
+            <button onClick={e => { e.stopPropagation(); onOpenScoresheet(comp.id, hasE ? 'electra' : 'athena'); }} className="btn ghost block" style={{ marginTop: 10, position: 'relative', zIndex: 2 }}>
               <Icon.Trophy s={14}/> View Scores
             </button>
           );
