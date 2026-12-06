@@ -6,7 +6,7 @@
 function ResultsScreen({ tweaks, onOpenScoresheet }) {
   // Past comps sorted by date
   const past = getCompetitions(tweaks)
-    .filter(c => c.status === 'past' && !c.isShowcase && c.score != null)
+    .filter(c => (c.status === 'past' || c.status === 'live') && !c.isShowcase && c.score != null)
     .sort((a, b) => a.date.localeCompare(b.date)); // oldest → newest
 
   // Aggregates exclude test events
@@ -236,13 +236,15 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
         <div style={{ margin: '0 var(--pad-x) 14px' }}>
           <div className="card grunge" style={{ padding: 16, position: 'relative', overflow: 'hidden', background: activeTeam === 'athena' ? 'rgba(52,115,184,0.08)' : undefined }}>
             <div className="chevron-bg"/>
-            <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center' }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ font: '400 56px/1 Anton', color: accent }}>{placement}<sup style={{ fontSize: 22 }}>{suf}</sup></div>
-                {of && <div className="eyebrow" style={{ marginTop: 4 }}>of {of}</div>}
-              </div>
-              <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
-                <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>Event Score</div>
+            <div style={{ position: 'relative', zIndex: 2, display: 'grid', gridTemplateColumns: placement ? 'auto 1fr' : '1fr', gap: 14, alignItems: 'center' }}>
+              {placement && (
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ font: '400 56px/1 Anton', color: accent }}>{placement}<sup style={{ fontSize: 22 }}>{suf}</sup></div>
+                  {of && <div className="eyebrow" style={{ marginTop: 4 }}>of {of}</div>}
+                </div>
+              )}
+              <div style={{ borderLeft: placement ? '1px solid var(--line)' : 'none', paddingLeft: placement ? 14 : 0 }}>
+                <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{comp.endDate && comp.endDate !== comp.date ? 'Day 1 Score' : 'Event Score'}</div>
                 <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{score.toFixed(2)}</div>
               </div>
             </div>

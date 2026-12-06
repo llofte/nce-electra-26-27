@@ -67,13 +67,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
   // Next upcoming comp (always shown if one exists)
   const next = (() => {
     const c = allComps
-      .filter(c => c.status === 'upcoming')
+      .filter(c => c.status === 'upcoming' || c.status === 'live')
       .map(c => ({ ...c, daysOut: Math.max(0, D.days(today, D.parse(c.date))) }))
       .sort((a, b) => a.daysOut - b.daysOut)[0];
     return c || null;
   })();
 
-  const upcoming = allComps.filter(c => c.status === 'upcoming').slice(0, 3);
+  const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live').slice(0, 3);
 
   // Past comps → most recent first
   const past = allComps
@@ -710,7 +710,7 @@ function MonthAgenda({ month, byDate, isCurrentMonth, onTapComp }) {
 // ============================================================
 function CompsScreen({ tweaks, onOpenComp }) {
   const allComps = getCompetitions(tweaks);
-  const upcoming = allComps.filter(c => c.status === 'upcoming');
+  const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live');
   const past     = allComps.filter(c => c.status === 'past');
   return (
     <div className="scr">
