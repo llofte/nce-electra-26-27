@@ -221,7 +221,10 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
     const placement = activeTeam === 'athena' ? comp.placementAthena : comp.placement;
     const score     = activeTeam === 'athena' ? comp.scoreAthena     : comp.score;
     const of        = activeTeam === 'athena' ? comp.ofAthena        : comp.of;
-    const divLabel  = activeTeam === 'athena' ? 'L1 Senior Medium'   : 'L2 Senior Small';
+    const allNceTeams = [...(comp.division?.allNce?.day1 || []), ...(comp.division?.allNce?.day2 || [])];
+    const electraDiv = comp.division?.label || '';
+    const athenaDiv  = allNceTeams.find(t => t.us === 'athena')?.div || '';
+    const divLabel   = activeTeam === 'athena' ? athenaDiv : electraDiv;
     const accent    = activeTeam === 'athena' ? 'var(--athena)'      : 'var(--volt)';
     if (!score) return null;
     const suf = placement === 1 ? 'st' : placement === 2 ? 'nd' : placement === 3 ? 'rd' : 'th';
@@ -274,11 +277,19 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
   return (
     <div className="scr">
-      <ScreenHeader
-        title={resolvedComp.name + ' · Scoresheet'}
-        sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))} · ${activeTeam === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small'}`}
-        onBack={onBack}
-      />
+      {(() => {
+        const _allNce = [...(resolvedComp?.division?.allNce?.day1 || []), ...(resolvedComp?.division?.allNce?.day2 || [])];
+        const _eDiv = resolvedComp?.division?.label || '';
+        const _aDiv = _allNce.find(t => t.us === 'athena')?.div || '';
+        const _div  = activeTeam === 'athena' ? _aDiv : _eDiv;
+        return (
+          <ScreenHeader
+            title={resolvedComp.name + ' · Scoresheet'}
+            sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))}${_div ? ' · ' + _div : ''}`}
+            onBack={onBack}
+          />
+        );
+      })()}
 
       {teamToggle}
 

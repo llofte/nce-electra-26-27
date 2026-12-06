@@ -325,7 +325,7 @@ function App() {
       <div className="scroll" key={scrollKey} ref={scrollRef}>
         {body}
       </div>
-      {dataReady && <BottomNav tab={route.tab} setTab={(tab) => setRoute({ tab })}/>}
+      {dataReady && <BottomNav tab={route.screen === 'scoresheet' ? 'results' : route.tab} setTab={(tab) => setRoute({ tab })}/>}
     </div>
   );
 

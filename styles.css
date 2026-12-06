@@ -218,7 +218,7 @@ h1, h2, h3, h4 { margin: 0; }
 /* ===== bottom nav ===== */
 .nav {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
-  padding: 8px 14px 28px;
+  padding: 8px 14px max(28px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent, var(--bg) 38%);
 }
 .nav .pill {
