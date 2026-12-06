@@ -332,6 +332,9 @@ function _transformCompetitions(fields) {
       if (divE) comp.division       = divE;
       if (divA) comp.divisionAthena = divA;
 
+      const nceResults = _json(f.nceResults);
+      if (nceResults) comp.nceResults = nceResults;
+
       return comp;
     })
     .sort((a, b) => a.date.localeCompare(b.date));

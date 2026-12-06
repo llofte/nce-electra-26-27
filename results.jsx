@@ -274,10 +274,12 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const _eDivLabel  = resolvedComp?.division?.label || '';
   const _aDivLabel  = _allNceList.find(t => t.us === 'athena')?.div || '';
 
+  const hasAllNce = !!(resolvedComp?.nceResults);
   const tabs = [
     { id: 'leaderboard', label: 'Leaderboard' },
     { id: 'breakdown',   label: 'Breakdown' },
     { id: 'compare',     label: 'Compare' },
+    ...(hasAllNce ? [{ id: 'allnce', label: 'All NCE' }] : []),
   ];
 
   return (
@@ -331,6 +333,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
       {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={activeTeam}/>}
       {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam} eDivLabel={_eDivLabel} aDivLabel={_aDivLabel}/>}
       {view === 'compare'     && <CompareView sheet={s} team={activeTeam}/>}
+      {view === 'allnce'      && <AllNceView comp={resolvedComp}/>}
     </div>
   );
 }
@@ -795,6 +798,100 @@ function CompareView({ sheet, team = 'electra' }) {
       </div>
       <div style={{ height: 24 }}/>
     </>
+  );
+}
+
+// ─── All NCE tab ────────────────────────────────────────
+function AllNceView({ comp }) {
+  const rows = comp?.nceResults;
+  if (!rows || rows.length === 0) {
+    return (
+      <div style={{ padding: '32px var(--pad-x)', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
+        No All NCE data yet.
+      </div>
+    );
+  }
+
+  const _abbrevGym = (gym) => {
+    if (!gym) return '';
+    if (gym.includes('San Ramon')) return 'NCE SR';
+    return 'NCE';
+  };
+
+  const _cleanDiv = (div) => {
+    if (!div) return '';
+    return div
+      .replace(/\s+Finals$/i, '')
+      .replace(/\s+-\s+Restrictions$/i, '')
+      .replace(/\s+-\s+D2$/i, '')
+      .trim();
+  };
+
+  const sorted = [...rows].sort((a, b) => {
+    if (a.es != null && b.es != null) return b.es - a.es;
+    if (a.es != null) return -1;
+    if (b.es != null) return 1;
+    return 0;
+  });
+
+  return (
+    <div style={{ padding: '0 var(--pad-x) 24px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="eyebrow" style={{ paddingBottom: 6 }}>All NCE Teams · {comp.name}</div>
+      {sorted.map((row, i) => {
+        const isElectra = row.team === 'Electra';
+        const isAthena  = row.team === 'Athena';
+        const accent    = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : null;
+        const hasScore  = row.es != null;
+        return (
+          <div key={i} style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr auto',
+            alignItems: 'center',
+            gap: 10,
+            padding: '10px 12px',
+            background: 'var(--bg-card)',
+            border: accent ? `1px solid ${accent}` : '1px solid var(--line)',
+            borderRadius: 10,
+          }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <div style={{
+                  font: '700 14px/1 "Barlow Condensed"',
+                  textTransform: 'uppercase',
+                  letterSpacing: '.04em',
+                  color: accent || 'var(--text)',
+                }}>{row.team}</div>
+                <div style={{
+                  font: '700 11px/1 "Barlow Condensed"',
+                  letterSpacing: '.1em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-faint)',
+                  opacity: 0.75,
+                }}>{_abbrevGym(row.gym)}</div>
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 2 }}>{_cleanDiv(row.div)}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              {hasScore ? (
+                <>
+                  <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: accent || 'var(--text)', lineHeight: 1 }}>
+                    {row.es.toFixed(4)}
+                  </div>
+                  {row.rank != null && (
+                    <div className="eyebrow" style={{ marginTop: 2 }}>
+                      {row.rank}<sup style={{ fontSize: 8 }}>{row.rank === 1 ? 'st' : row.rank === 2 ? 'nd' : row.rank === 3 ? 'rd' : 'th'}</sup>
+                      {row.of ? ` of ${row.of}` : ''}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div style={{ font: '700 20px/1 "JetBrains Mono"', color: 'var(--text-faint)' }}>—</div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
