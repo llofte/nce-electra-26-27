@@ -9,8 +9,8 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
     .filter(c => (c.status === 'past' || c.status === 'live') && !c.isShowcase && c.score != null)
     .sort((a, b) => a.date.localeCompare(b.date)); // oldest → newest
 
-  // Aggregates exclude test events
-  const realPast = past.filter(c => !c.isTest);
+  // Aggregates: only fully completed comps (not live/in-progress), never test events
+  const realPast = past.filter(c => !c.isTest && c.status === 'past');
 
   if (past.length === 0) {
     const next = nextComp(tweaks);
@@ -38,12 +38,12 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
 
   // Aggregates (real comps only, test events excluded)
   const avg = realPast.length > 0 ? (realPast.reduce((s, c) => s + c.score, 0) / realPast.length).toFixed(2) : null;
-  const wins = realPast.filter(c => c.placement === 1).length;
-  const podium = realPast.filter(c => c.placement <= 3).length;
+  const wins = realPast.length > 0 ? realPast.filter(c => c.placement === 1).length : null;
+  const podium = realPast.length > 0 ? realPast.filter(c => c.placement <= 3).length : null;
   const realPastA = realPast.filter(c => c.scoreAthena != null);
   const avgA = realPastA.length > 0 ? (realPastA.reduce((s, c) => s + c.scoreAthena, 0) / realPastA.length).toFixed(2) : null;
-  const winsA = realPast.filter(c => c.placementAthena === 1).length;
-  const podiumA = realPast.filter(c => c.placementAthena != null && c.placementAthena <= 3).length;
+  const winsA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena === 1).length : null;
+  const podiumA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena != null && c.placementAthena <= 3).length : null;
 
   // For the list: newest first
   const pastDesc = [...past].sort((a, b) => b.date.localeCompare(a.date));
@@ -56,11 +56,13 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
         <div className="l">1st</div>
-        <div className="v" style={{ color }}><b>{winsVal}</b></div>
+        <div className="v" style={{ color }}><b>{winsVal ?? '—'}</b></div>
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
         <div className="l">Podium</div>
-        <div className="v" style={{ color }}><b>{podiumVal}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{total}</span></div>
+        <div className="v" style={{ color }}>
+          {podiumVal == null ? <b>—</b> : <><b>{podiumVal}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{total}</span></>}
+        </div>
       </div>
     </div>
   );
@@ -91,7 +93,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
 
       {/* Unified results — one row per comp, both teams */}
       <div className="section">
-        <h2><span className="title">Comps</span><span className="more">{realPast.length} events</span></h2>
+        <h2><span className="title">Comps</span><span className="more">{past.filter(c => !c.isTest).length} events</span></h2>
         {pastDesc.map(c => (
           <ResultRow key={c.id} comp={c} onOpen={() => (c.hasScoresheet || !!c.scoreAthena) && onOpenScoresheet(c.id, 'electra')}/>
         ))}

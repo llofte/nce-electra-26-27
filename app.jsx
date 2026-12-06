@@ -299,7 +299,7 @@ function App() {
   } else if (route.screen === 'scoresheet') {
     body = <ScoresheetScreen compId={route.id} team={route.team || 'electra'} onBack={back}/>;
   } else if (route.tab === 'home') {
-    body = <HomeScreen tweaks={t} onOpenComp={openComp} onTab={goTab}/>;
+    body = <HomeScreen tweaks={t} onOpenComp={openComp} onOpenScore={openScore} onTab={goTab}/>;
   } else if (route.tab === 'calendar') {
     body = <CalendarScreen onOpenComp={openComp} savedMonthIdx={calMonthIdx} onMonthChange={setCalMonthIdx}/>;
   } else if (route.tab === 'comps') {

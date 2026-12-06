@@ -28,16 +28,27 @@ function _travelMeta(e) {
 // ============================================================
 
 // Next-comp hero (always shown when a future comp exists)
-function HeroComp({ comp, daysOut, onOpen }) {
+function HeroComp({ comp, daysOut, dayNum, onOpen, onOpenScore }) {
+  const hasScores = comp.score != null || comp.scoreAthena != null || comp.hasScoresheet;
   return (
     <div className="hero-next grunge" onClick={onOpen}>
       <div className="chevron-bg"/>
       <div className="hn-content">
         <div className="hn-eyebrow">
-          {daysOut === 0 ? (comp.isShowcase ? 'SHOWCASE DAY' : 'COMPETITION DAY') : `${daysOut} ${daysOut === 1 ? 'day' : 'days'} out`}
+          {daysOut === 0
+            ? (comp.isShowcase ? 'SHOWCASE DAY' : dayNum ? `COMPETITION DAY ${dayNum}` : 'COMPETITION DAY')
+            : `${daysOut} ${daysOut === 1 ? 'day' : 'days'} out`}
         </div>
         <div className="hn-ttl">{comp.name}</div>
         <div className="hn-sub">{comp.city}</div>
+        {daysOut === 0 && hasScores && onOpenScore && (
+          <button
+            onClick={e => { e.stopPropagation(); onOpenScore(comp.id, 'electra'); }}
+            style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', border: '1px solid rgba(212,164,41,0.4)', borderRadius: 20, background: 'rgba(212,164,41,0.12)', color: 'var(--gold)', font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+          >
+            View Scores →
+          </button>
+        )}
       </div>
     </div>
   );
@@ -59,7 +70,7 @@ function HeroAgenda() {
 // ============================================================
 // HOME SCREEN
 // ============================================================
-function HomeScreen({ tweaks, onOpenComp, onTab }) {
+function HomeScreen({ tweaks, onOpenComp, onOpenScore, onTab }) {
   // Respect preSeason tweak (preview empty-state)
   const allComps = getCompetitions(tweaks);
   const today    = getEffectiveToday(tweaks);
@@ -71,6 +82,13 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
       .map(c => ({ ...c, daysOut: Math.max(0, D.days(today, D.parse(c.date))) }))
       .sort((a, b) => a.daysOut - b.daysOut)[0];
     return c || null;
+  })();
+
+  // Day 1 vs Day 2 for two-day comps happening today
+  const nextDayNum = (() => {
+    if (!next || next.daysOut !== 0 || !next.endDate || next.endDate === next.date) return null;
+    const todayISO = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+    return todayISO === next.endDate ? 2 : 1;
   })();
 
   const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live').slice(0, 3);
@@ -136,7 +154,7 @@ function HomeScreen({ tweaks, onOpenComp, onTab }) {
         </div>
       </div>
 
-      {next && <HeroComp comp={next} daysOut={next.daysOut} onOpen={() => onOpenComp(next.id)}/>}
+      {next && <HeroComp comp={next} daysOut={next.daysOut} dayNum={nextDayNum} onOpen={() => onOpenComp(next.id)} onOpenScore={onOpenScore}/>}
 
       {/* Stats — hidden until the first comp has results */}
       {hasPast && (
