@@ -531,7 +531,7 @@ function DivisionLeaderboard({ sheet, team = 'electra', eDivLabel = '', aDivLabe
             {sheet.leaderboard.map(t => {
               const d2Raw = (isTwoDay && hasDay2Data && !pendingDay2) ? (t.score + t.deductions).toFixed(2) : null;
               return (
-                <tr key={t.rank} className={t.us ? 'us' : ''}>
+                <tr key={t.rank} className={t.us ? `us ${team}` : ''}>
                   <td style={{ paddingLeft: 10 }}>
                     <span className={`rank r${t.rank}`}>{t.rank}</span>
                   </td>

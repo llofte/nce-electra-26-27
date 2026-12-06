@@ -44,9 +44,10 @@ function HeroComp({ comp, daysOut, dayNum, onOpen, onOpenScore }) {
         {daysOut === 0 && hasScores && onOpenScore && (
           <button
             onClick={e => { e.stopPropagation(); onOpenScore(comp.id, 'electra'); }}
-            style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', border: '1px solid rgba(212,164,41,0.4)', borderRadius: 20, background: 'rgba(212,164,41,0.12)', color: 'var(--gold)', font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            className="btn ghost block"
+            style={{ marginTop: 12, position: 'relative', zIndex: 2 }}
           >
-            View Scores →
+            <Icon.Trophy s={14}/> View Scores
           </button>
         )}
       </div>

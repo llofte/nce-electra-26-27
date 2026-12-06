@@ -472,6 +472,8 @@ h1, h2, h3, h4 { margin: 0; }
 .lb td { padding: 12px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .lb tr.us td { background: rgba(214,244,61,0.07); }
 .lb tr.us td:first-child { border-left: 3px solid var(--volt); }
+.lb tr.us.athena td { background: rgba(52,115,184,0.07); }
+.lb tr.us.athena td:first-child { border-left: 3px solid var(--athena); }
 .lb .rank { font: 400 24px/1 'Anton'; color: var(--text); width: 30px; }
 .lb .rank.r1 { color: var(--gold); }
 .lb .rank.r2 { color: var(--gold-soft); }
