@@ -345,7 +345,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
   const showD2Placeholder = isTwoDay && !hasDay2Data && !pendingDay2 && day === 'day2';
   const activeCats = (isTwoDay && day === 'day1') ? sheet.categories1 : (sheet.categories || sheet.categories1);
   const cats = activeCats;
-  const dedCards = isTwoDay && day === 'day1' ? (sheet.deductionCards1 || []) : (sheet.deductionCards || []);
+  const dedCards = isTwoDay && day === 'day1' ? (sheet.deductionCards1 || sheet.deductionCards || []) : (sheet.deductionCards || []);
   const switchDay = (d) => setDay(d);
 
   return (
