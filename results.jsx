@@ -194,7 +194,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
   const s = (typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.[activeTeam]) || (activeTeam === 'electra' ? SCORESHEET : null);
 
-  const hasElectraData = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || !!(typeof SCORESHEET !== 'undefined' && SCORESHEET);
+  const hasElectraData = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.electra) || !!(typeof SCORESHEET !== 'undefined' && SCORESHEET) || (comp && !!comp.score);
   const hasAthenaData  = !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[compId]?.athena) || (comp && !!comp.scoreAthena);
   const showToggle = hasElectraData && hasAthenaData;
 
@@ -268,6 +268,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = (pendingDay2 || !hasDay2Data) ? s.totals1 : s.totals;
   const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
+  const _allNceList = [...(resolvedComp?.division?.allNce?.day1 || []), ...(resolvedComp?.division?.allNce?.day2 || [])];
+  const _eDivLabel  = resolvedComp?.division?.label || '';
+  const _aDivLabel  = _allNceList.find(t => t.us === 'athena')?.div || '';
 
   const tabs = [
     { id: 'leaderboard', label: 'Leaderboard' },
@@ -277,19 +280,11 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 
   return (
     <div className="scr">
-      {(() => {
-        const _allNce = [...(resolvedComp?.division?.allNce?.day1 || []), ...(resolvedComp?.division?.allNce?.day2 || [])];
-        const _eDiv = resolvedComp?.division?.label || '';
-        const _aDiv = _allNce.find(t => t.us === 'athena')?.div || '';
-        const _div  = activeTeam === 'athena' ? _aDiv : _eDiv;
-        return (
-          <ScreenHeader
-            title={resolvedComp.name + ' · Scoresheet'}
-            sub={`${resolvedComp.city} · ${D.mon(D.parse(resolvedComp.date))} ${D.dom(D.parse(resolvedComp.date))}${_div ? ' · ' + _div : ''}`}
-            onBack={onBack}
-          />
-        );
-      })()}
+      <ScreenHeader
+        title={resolvedComp.name + ' · Scoresheet'}
+        sub={[resolvedComp.city, D.mon(D.parse(resolvedComp.date)) + ' ' + D.dom(D.parse(resolvedComp.date)), activeTeam === 'athena' ? _aDivLabel : _eDivLabel].filter(Boolean).join(' · ')}
+        onBack={onBack}
+      />
 
       {teamToggle}
 
