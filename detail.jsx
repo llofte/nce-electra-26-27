@@ -630,7 +630,6 @@ function CompDivision({ comp }) {
                 <div className="badge" style={isUs ? { background: accentColor, borderColor: accentColor, color: 'var(--bg)' } : {}}>{i + 1}</div>
                 <div className="info">
                   <div className="nm" style={isUs ? { color: accentColor } : undefined}>{nm}</div>
-                  {gym && <div className="gm">{gym}</div>}
                 </div>
                 <div className="time">{day === 'day2' ? (t.slot2 || '—') : t.slot}</div>
               </div>

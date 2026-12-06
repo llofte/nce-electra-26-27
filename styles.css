@@ -182,7 +182,7 @@ h1, h2, h3, h4 { margin: 0; }
   overflow-x: clip;
   overflow-anchor: none;
   padding-top: 54px;   /* clear iOS status bar */
-  padding-bottom: 92px; /* clear bottom nav + home indicator */
+  padding-bottom: 80px; /* clear bottom nav + home indicator */
   scrollbar-width: none;
 }
 .scroll::-webkit-scrollbar { display: none; }
@@ -218,7 +218,7 @@ h1, h2, h3, h4 { margin: 0; }
 /* ===== bottom nav ===== */
 .nav {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
-  padding: 8px 14px max(28px, env(safe-area-inset-bottom));
+  padding: 5px 14px max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent, var(--bg) 38%);
 }
 .nav .pill {
@@ -233,7 +233,7 @@ h1, h2, h3, h4 { margin: 0; }
 .nav button {
   flex: 1; appearance: none; border: 0; background: transparent;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  color: var(--text-dim); padding: 8px 4px 6px; border-radius: 20px;
+  color: var(--text-dim); padding: 7px 4px 5px; border-radius: 20px;
   cursor: pointer; transition: background .18s, color .18s;
   font: 800 11px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase;
 }
