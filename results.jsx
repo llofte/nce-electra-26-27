@@ -327,7 +327,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
       </div>
 
       {view === 'breakdown'   && <ScoreBreakdown sheet={s} team={activeTeam}/>}
-      {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam}/>}
+      {view === 'leaderboard' && <DivisionLeaderboard sheet={s} team={activeTeam} eDivLabel={_eDivLabel} aDivLabel={_aDivLabel}/>}
       {view === 'compare'     && <CompareView sheet={s} team={activeTeam}/>}
     </div>
   );
@@ -497,9 +497,9 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
 }
 
 // ─── Division leaderboard tab ──────────────────────────
-function DivisionLeaderboard({ sheet, team = 'electra' }) {
+function DivisionLeaderboard({ sheet, team = 'electra', eDivLabel = '', aDivLabel = '' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
-  const divLabel = team === 'athena' ? 'L1 Senior Medium' : 'L2 Senior Small';
+  const divLabel = team === 'athena' ? aDivLabel : eDivLabel;
   const isTwoDay = !!sheet.categories1;
   const hasDay2Data = !!sheet.totals;
   const pendingDay2 = !!sheet.pendingDay2;
