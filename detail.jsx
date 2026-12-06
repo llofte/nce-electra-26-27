@@ -17,8 +17,8 @@ function CompDetail({ compId, onBack, onOpenScoresheet }) {
 
   const tabs = [
     { id: 'overview',  label: 'Info' },
-    { id: 'sched',     label: 'Schedule' },
-    ...(comp.isShowcase ? [{ id: 'nce-teams', label: 'NCE Teams' }] : [{ id: 'div', label: 'Teams' }]),
+    { id: 'sched',     label: '⚡️⚔️ Schedule' },
+    ...(comp.isShowcase ? [{ id: 'nce-teams', label: 'NCE Teams' }] : [{ id: 'div', label: 'Perf Times' }]),
   ];
 
   return (
