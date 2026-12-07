@@ -40,7 +40,7 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
   const avg = realPast.length > 0 ? (realPast.reduce((s, c) => s + c.score, 0) / realPast.length).toFixed(2) : null;
   const wins = realPast.length > 0 ? realPast.filter(c => c.placement === 1).length : null;
   const podium = realPast.length > 0 ? realPast.filter(c => c.placement <= 3).length : null;
-  const realPastA = realPast.filter(c => c.scoreAthena != null);
+  const realPastA = past.filter(c => !c.isTest && c.scoreAthena != null);
   const avgA = realPastA.length > 0 ? (realPastA.reduce((s, c) => s + c.scoreAthena, 0) / realPastA.length).toFixed(2) : null;
   const winsA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena === 1).length : null;
   const podiumA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena != null && c.placementAthena <= 3).length : null;
@@ -352,7 +352,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
 function ScoreBreakdown({ sheet, team = 'electra' }) {
   const accent = team === 'athena' ? 'var(--athena)' : 'var(--volt)';
   const isTwoDay = !!sheet.categories1;
-  const hasDay2Data = !!sheet.categories;
+  const hasDay2Data = !!(sheet.categories && sheet.categories.length > 0);
   const pendingDay2 = !!sheet.pendingDay2;
   const [day, setDay] = React.useState(isTwoDay ? 'day1' : 'day2');
   const showD2Placeholder = isTwoDay && !hasDay2Data && !pendingDay2 && day === 'day2';
@@ -378,9 +378,9 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
         )}
       </div>
 
-      {showD2Placeholder ? (
+      {(showD2Placeholder || !cats || cats.length === 0) ? (
         <div style={{ padding: '32px var(--pad-x)', textAlign: 'center', color: 'var(--text-faint)', fontSize: 14, fontStyle: 'italic' }}>
-          Day 2 scores not yet available.
+          Scoresheet not yet available
         </div>
       ) : [
         { label: 'Building',        ids: ['stunts', 'pyramid', 'tosses'], sectionQuote: sheet.sectionNotes?.building },
