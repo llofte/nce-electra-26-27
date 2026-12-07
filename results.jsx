@@ -863,7 +863,12 @@ function AllNceView({ comp }) {
               return (
                 <tr key={i} className={rowClass}>
                   <td style={{ paddingLeft: 10 }}>
-                    <span className={`rank r${row.rank}`}>{row.rank ?? '—'}</span>
+                    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center' }}>
+                      <span className={`rank r${row.rank}`}>{row.rank ?? '—'}</span>
+                      {row.rank != null && row.of != null && (
+                        <span className="mono" style={{ fontSize: 10, lineHeight: 1, marginTop: 3, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>of {row.of}</span>
+                      )}
+                    </div>
                   </td>
                   <td>
                     <div className="tname">{row.team}</div>
