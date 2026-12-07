@@ -799,14 +799,25 @@ function CompsScreen({ tweaks, onOpenComp, onOpenScore }) {
                       ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>showcase</span></>
                       : c.isTest
                         ? <> · <span style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>test event</span></>
-                        : (c.score != null || c.scoreAthena != null)
-                          ? <>
-                              {c.score != null && <> · <span className="mono" style={{ color: 'var(--volt)' }}>⚡️{c.score}</span> <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placement)}{c.of ? `/${c.of}` : ''}</span></>}
-                              {c.scoreAthena != null && <> · <span className="mono" style={{ color: 'var(--athena)' }}>🦉{c.scoreAthena}</span> <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(c.placementAthena)}{c.ofAthena ? `/${c.ofAthena}` : ''}</span></>}
-                            </>
-                          : null
+                        : null
                     }
                   </div>
+                  {!c.isShowcase && !c.isTest && (c.score != null || c.scoreAthena != null) && (() => {
+                    const Res = ({ emoji, color, place, of, score }) => (
+                      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5, whiteSpace: 'nowrap' }}>
+                        <span>{emoji}</span>
+                        {place != null && <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(place)}</span>}
+                        {place != null && of != null && <span style={{ color: 'var(--text-faint)', fontSize: '0.85em' }}>of {of}</span>}
+                        <span className="mono" style={{ color }}>{Number(score).toFixed(2)}</span>
+                      </span>
+                    );
+                    return (
+                      <div className="loc" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: 4 }}>
+                        {c.score != null && <Res emoji="⚡️" color="var(--volt)" place={c.placement} of={c.of} score={c.score}/>}
+                        {c.scoreAthena != null && <Res emoji="⚔️" color="var(--athena)" place={c.placementAthena} of={c.ofAthena} score={c.scoreAthena}/>}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="chev"><Icon.Chev/></div>
               </div>
