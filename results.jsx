@@ -9,8 +9,9 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
     .filter(c => (c.status === 'past' || c.status === 'live') && !c.isShowcase && c.score != null)
     .sort((a, b) => a.date.localeCompare(b.date)); // oldest → newest
 
-  // Aggregates: only fully completed comps (not live/in-progress), never test events
-  const realPast = past.filter(c => !c.isTest && c.status === 'past');
+  // Aggregates: comps with confirmed Finals scores, never test events
+  const realPast = past.filter(c => !c.isTest &&
+    (c.status === 'past' || !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[c.id]?.electra?.totals)));
 
   if (past.length === 0) {
     const next = nextComp(tweaks);
