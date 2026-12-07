@@ -94,33 +94,39 @@ function HomeScreen({ tweaks, onOpenComp, onOpenScore, onTab }) {
 
   const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live').slice(0, 3);
 
-  // Past comps → most recent first
+  // Past comps (status=past only) — used for the past section list and perf count
   const past = allComps
     .filter(c => c.status === 'past')
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  const hasPast = past.length > 0;
+  // Stats source: past + live comps with scores (don't wait for status=past to show data)
+  const pastOrLive = allComps
+    .filter(c => c.status === 'past' || c.status === 'live')
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   // Last result block
   const last = past[0];
   const ord = (p) => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
-  const lastE = past.find(c => c.placement != null);
+  const lastE = pastOrLive.find(c => c.placement != null);
   const lastPlace = lastE
     ? { ordShort: `${lastE.placement}${ord(lastE.placement)}`, of: lastE.of }
     : null;
 
-  const scoredPast = past.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
+  const scoredPast = pastOrLive.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
   const seasonAvg = scoredPast.length > 0
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
-  const scoredPastA = past.filter(c => c.scoreAthena != null && !isNaN(c.scoreAthena) && !c.isShowcase && !c.isTest);
+  const scoredPastA = pastOrLive.filter(c => c.scoreAthena != null && !isNaN(c.scoreAthena) && !c.isShowcase && !c.isTest);
   const seasonAvgA = scoredPastA.length > 0
     ? (scoredPastA.reduce((s, c) => s + c.scoreAthena, 0) / scoredPastA.length).toFixed(2)
     : null;
-  const lastA = past.find(c => c.placementAthena != null);
+  const lastA = pastOrLive.find(c => c.placementAthena != null);
 
-  // Total performances: exclude showcase/test events, 2-day comps = 2 performances
+  // Show stats block as soon as any scores exist
+  const hasPast = past.length > 0 || scoredPast.length > 0 || scoredPastA.length > 0;
+
+  // Total performances: only count fully completed comps
   const totalPerfs = past.filter(c => !c.isShowcase && !c.isTest).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
 
   // next 7 days — grouped by date (normalize to midnight so today's events are included)
