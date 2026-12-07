@@ -287,7 +287,8 @@ function _transformCompetitions(fields) {
         city:         f.city,
         date:         f.date,
         endDate:      f.endDate || null,
-        status:       f.status,
+        // A comp whose last day is before today is finished, whatever Airtable says
+        status:       ((f.endDate || f.date) && (f.endDate || f.date) < _iso(new Date())) ? 'past' : f.status,
         hasScoresheet: f.hasScoresheet || false,
         isShowcase:    f.isShowcase    || false,
         isTest:        f.isTest        || false,

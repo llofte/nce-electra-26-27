@@ -80,6 +80,7 @@ function HomeScreen({ tweaks, onOpenComp, onOpenScore, onTab }) {
   const next = (() => {
     const c = allComps
       .filter(c => c.status === 'upcoming' || c.status === 'live')
+      .filter(c => D.days(today, D.parse(c.endDate || c.date)) >= 0) // skip comps that already ended (e.g. app left open overnight)
       .map(c => ({ ...c, daysOut: Math.max(0, D.days(today, D.parse(c.date))) }))
       .sort((a, b) => a.daysOut - b.daysOut)[0];
     return c || null;
