@@ -281,6 +281,9 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
   const pendingDay2 = !!s.pendingDay2;
   const activeTotals = (pendingDay2 || !hasDay2Data) ? s.totals1 : s.totals;
   const resolvedComp = comp || COMPETITIONS.find(c => c.id === s.compId);
+  const headlineScore = (hasTwoDay && !pendingDay2)
+    ? (activeTeam === 'athena' ? resolvedComp.scoreAthena : resolvedComp.score)
+    : activeTotals.final;
   const _allNceList = [...(resolvedComp?.division?.allNce?.day1 || []), ...(resolvedComp?.division?.allNce?.day2 || [])];
   const _eDivLabel  = resolvedComp?.division?.label || '';
   const _aDivLabel  = _allNceList.find(t => t.us === 'athena')?.div || '';
@@ -314,7 +317,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
             </div>
             <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
               <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{(pendingDay2 || (isTwoDay && !hasDay2Data)) ? 'Day 1 Score' : 'Event Score'}</div>
-              <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{activeTotals.final.toFixed(2)}</div>
+              <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{headlineScore.toFixed(2)}</div>
               {isTwoDay && !pendingDay2 && (
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                   <div>
@@ -578,7 +581,7 @@ function DivisionLeaderboard({ sheet, team = 'electra', eDivLabel = '', aDivLabe
                   )}
                   {(pendingDay2 && hasDay2Data) ? dashCell :
                     <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
-                      <div className="score" style={{ color: t.us ? accent : 'var(--text)' }}>{(hasDay2Data ? t.score : t.score1).toFixed(2)}</div>
+                      <div className="score" style={{ color: t.us ? accent : 'var(--text)' }}>{(!hasDay2Data ? t.score1 : isTwoDay ? t.es : t.score).toFixed(2)}</div>
                       {isTwoDay
                         ? <div style={{ height: 12 }}/>
                         : t.deductions > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions.toFixed(2)}</div>
@@ -653,12 +656,12 @@ function CompareView({ sheet, team = 'electra' }) {
         <div className="cmp us" style={team === 'athena' ? { borderColor: 'rgba(52,115,184,0.4)', background: 'linear-gradient(160deg, rgba(52,115,184,0.07), #1c180f)' } : {}}>
           <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{us.rank}</div>
           <div className="nm">{teamLabel}</div>
-          <div className="sc mono" style={{ color: accent }}>{(hasDay2Data ? us.score : us.score1).toFixed(2)}</div>
+          <div className="sc mono" style={{ color: accent }}>{(!hasDay2Data ? us.score1 : isTwoDay ? us.es : us.score).toFixed(2)}</div>
         </div>
         <div className="cmp">
           <div className="label">{(pendingDay2 || !hasDay2Data) ? 'Day 1 ' : ''}Rank #{them.rank}</div>
           <div className="nm">{(them.name || '').split(' - ').pop()}</div>
-          <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(hasDay2Data ? them.score : them.score1).toFixed(2)}</div>
+          <div className="sc mono" style={{ color: 'var(--text-dim)' }}>{(!hasDay2Data ? them.score1 : isTwoDay ? them.es : them.score).toFixed(2)}</div>
         </div>
       </div>
 
@@ -826,14 +829,11 @@ function AllNceView({ comp }) {
   const _city     = (gym) => gym?.includes('San Ramon') ? 'San Ramon' : gym?.includes('Sacramento') ? 'Sacramento' : 'San Jose';
   const _cleanDiv = (div) => div ? div.replace(/\s+Finals$/i,'').replace(/\s+-\s+Restrictions$/i,'').replace(/\s+-\s+D2$/i,'').trim() : '';
 
-  // Two-day = comp has an endDate different from date (same logic as the rest of the app)
-  const isTwoDay    = !!(comp.endDate && comp.endDate !== comp.date);
-  // hasFinished = at least one team has es1 set, meaning finals day has been entered
-  const hasFinished = rows.some(r => r.es1 != null);
+  const isTwoDay = !!(comp.endDate && comp.endDate !== comp.date);
 
   const sorted = [...rows].sort((a, b) => {
-    const aScore = a.es ?? null;
-    const bScore = b.es ?? null;
+    const aScore = a.es ?? a.ps1 ?? null;
+    const bScore = b.es ?? b.ps1 ?? null;
     if (aScore != null && bScore != null) return bScore - aScore;
     if (aScore != null) return -1;
     if (bScore != null) return 1;
@@ -868,11 +868,8 @@ function AllNceView({ comp }) {
               const rowClass    = isElectra ? 'us electra' : isAthena ? 'us athena' : '';
               const accent      = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text-dim)';
               const scoreAccent = isElectra ? 'var(--volt)' : isAthena ? 'var(--athena)' : 'var(--text)';
-              // D1: after finals = es1 (stored Day 1); before finals = es (current Day 1 score)
-              const d1Val    = isTwoDay ? (row.es1 ?? row.es) : null;
-              // D2: only show after finals (es1 set); raw = es + ded
-              const d2Raw    = (isTwoDay && hasFinished && row.es1 != null) ? row.es + (row.ded || 0) : null;
-              // Final: show es always (before finals = same as D1; after finals = final PS)
+              const d1Val    = row.ps1 ?? null;
+              const d2Val    = row.ps2 ?? null;
               const finalVal = row.es ?? null;
               return (
                 <tr key={i} className={rowClass}>
@@ -886,15 +883,17 @@ function AllNceView({ comp }) {
                   {isTwoDay && (d1Val != null
                     ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                         <div className="mono" style={{ fontSize: 14, color: accent }}>{d1Val.toFixed(2)}</div>
-                        <div style={{ height: 12 }}/>
+                        <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {row.ded1 > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded1.toFixed(2)}</span>}
+                        </div>
                       </td>
                     : dash
                   )}
-                  {isTwoDay && (d2Raw != null
+                  {isTwoDay && (d2Val != null
                     ? <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                        <div className="mono" style={{ fontSize: 14, color: accent }}>{d2Raw.toFixed(2)}</div>
+                        <div className="mono" style={{ fontSize: 14, color: accent }}>{d2Val.toFixed(2)}</div>
                         <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {row.ded > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded.toFixed(2)}</span>}
+                          {row.ded2 > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded2.toFixed(2)}</span>}
                         </div>
                       </td>
                     : dash
@@ -909,7 +908,7 @@ function AllNceView({ comp }) {
                   {!isTwoDay && (finalVal != null
                     ? <td className="r" style={{ paddingRight: 10, verticalAlign: 'middle' }}>
                         <div className="score" style={{ color: scoreAccent }}>{finalVal.toFixed(2)}</div>
-                        {row.ded > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded.toFixed(2)}</div>}
+                        {row.ded2 > 0 && <div className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{row.ded2.toFixed(2)}</div>}
                       </td>
                     : dash
                   )}
