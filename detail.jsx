@@ -517,10 +517,10 @@ function ScheduleDay({ label, rows, isShowcase, toggle }) {
             <div key={i} style={{
               display: 'grid', gridTemplateColumns: '72px 1fr', gap: 10, alignItems: 'center',
               padding: '12px 0', borderTop: i === 0 ? 0 : '1px solid var(--line)',
-              opacity: s.muted ? 0.28 : 1,
             }}>
-              <div className="mono" style={{ fontSize: 15, color: timeColor, fontWeight: 700, whiteSpace: 'nowrap' }}>{s.t}</div>
-              <div style={{ minWidth: 0 }}>
+              {/* muted dims only the text, not the row divider */}
+              <div className="mono" style={{ fontSize: 15, color: timeColor, fontWeight: 700, whiteSpace: 'nowrap', opacity: s.muted ? 0.28 : 1 }}>{s.t}</div>
+              <div style={{ minWidth: 0, opacity: s.muted ? 0.28 : 1 }}>
                 <div style={{ font: '700 15px/1.2 "Barlow Condensed"', letterSpacing: '.03em', textTransform: 'uppercase', color: accent }}>{rowLabel}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-dim)', marginTop: 3 }}>{s.who}</div>
               </div>
