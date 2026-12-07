@@ -86,7 +86,7 @@ function TopNav({ tab, setTab }) {
   const items = [
     { id: 'home',     label: 'Home',     icon: Icon.Home },
     { id: 'calendar', label: 'Calendar', icon: Icon.Cal },
-    { id: 'comps',    label: 'Comps',    icon: Icon.Bolt },
+    { id: 'comps',    label: 'Comps',    icon: Icon.Star },
     { id: 'results',  label: 'Results',  icon: Icon.Trophy },
   ];
   return (
