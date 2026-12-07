@@ -630,9 +630,11 @@ function CompareView({ sheet, team = 'electra' }) {
   const usScoreForDay   = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? us.score1   : us.score;
   const themScoreForDay = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? them.score1 : them.score;
   const dayTotals    = (isTwoDay && activeDay === 'day1') ? sheet.totals1 : (sheet.totals || sheet.totals1);
-  const theirDayDed = (isTwoDay && activeDay === 'day1') ? them.deductions1 : them.deductions;
-  const theirDayPS  = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? them.score1 : them.score;
-  const theirDayRS  = (theirDayPS + theirDayDed);
+  const theirIsD1   = !hasDay2Data || (isTwoDay && activeDay === 'day1');
+  const theirDayDed = (theirIsD1 ? them.deductions1 : them.deductions) ?? 0;
+  const theirDayPS  = theirIsD1 ? them.score1 : them.score;
+  // RS is the judges' raw total (different scale from PS), so it must come from the feed, never be derived from PS
+  const theirDayRS  = theirIsD1 ? them.raw1 : them.raw;
   const _cmp = (a, b) => Math.sign(Math.round(a * 100) - Math.round(b * 100));
   const usColor   = (a, b) => ['#ff8484', 'var(--text-faint)', accent][_cmp(a, b) + 1];
   const themColor = (a, b) => _cmp(a, b) === 0 ? 'var(--text-faint)' : 'var(--text)';
@@ -710,7 +712,7 @@ function CompareView({ sheet, team = 'electra' }) {
             <div style={{ paddingLeft: 12 }}>
               <div style={{ font: '700 12px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: 7 }}>{(them.name || '').split(' - ').pop()}</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 4 }}>
-                {[['RS', theirDayRS.toFixed(2)], ['DED', theirDayDed === 0 ? '0' : '−' + theirDayDed.toFixed(2)], ['PS', theirDayPS.toFixed(2)]].map(([lbl, val]) => (
+                {[['RS', theirDayRS != null ? theirDayRS.toFixed(2) : '—'], ['DED', theirDayDed === 0 ? '0' : '−' + theirDayDed.toFixed(2)], ['PS', theirDayPS.toFixed(2)]].map(([lbl, val]) => (
                   <div key={lbl}>
                     <div style={{ font: '700 10px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-dim)', opacity: 0.6 }}>{lbl}</div>
                     <div className="mono" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-dim)', marginTop: 2 }}>{val}</div>

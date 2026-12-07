@@ -749,7 +749,7 @@ function CompsScreen({ tweaks, onOpenComp, onOpenScore }) {
   });
   const activeIds = new Set(active.map(c => c.id));
   const upcoming = allComps.filter(c => !activeIds.has(c.id) && (c.status === 'upcoming' || c.status === 'live'));
-  const past     = allComps.filter(c => c.status === 'past');
+  const past     = allComps.filter(c => c.status === 'past').sort((a, b) => b.date.localeCompare(a.date)); // newest first
   return (
     <div className="scr">
       <ScreenHeader title="Season Events" sub={`Electra · Athena · ${TEAM.season}`}/>
