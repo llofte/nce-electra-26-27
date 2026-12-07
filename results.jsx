@@ -499,10 +499,12 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
                     }
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: accent, marginBottom: 7 }}>{ded.name}</div>
-                    <div style={{ padding: '7px 10px', background: 'rgba(255,255,255,0.03)', borderRadius: 7, fontSize: 13, color: 'var(--text-dim)', borderLeft: `2px solid ${accent}`, whiteSpace: 'pre-line' }}>
-                      <span style={{ color: accent, fontSize: 15 }}>"</span>{ded.note}<span style={{ color: accent, fontSize: 15 }}>"</span>
-                    </div>
+                    <div style={{ font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.14em', textTransform: 'uppercase', color: accent, marginBottom: ded.note ? 7 : 0, marginTop: ded.note ? 0 : 16 }}>{ded.name}</div>
+                    {ded.note && (
+                      <div style={{ padding: '7px 10px', background: 'rgba(255,255,255,0.03)', borderRadius: 7, fontSize: 13, color: 'var(--text-dim)', borderLeft: `2px solid ${accent}`, whiteSpace: 'pre-line' }}>
+                        <span style={{ color: accent, fontSize: 15 }}>"</span>{ded.note}<span style={{ color: accent, fontSize: 15 }}>"</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -722,18 +724,21 @@ function CompareView({ sheet, team = 'electra' }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 9 }}>
           {cats.map(c => {
             const ours = c.judges.reduce((s, j) => s + j.s, 0) / c.judges.length;
+            const theirCat = ((isTwoDay && activeDay === 'day1') ? them.cats1 : them.cats2)?.find(x => x.id === c.id);
             const factor = themScoreForDay / usScoreForDay;
-            const theirs = Math.min(c.of, ours * factor * (0.94 + (c.id.charCodeAt(0) % 12) / 100));
+            const theirs = theirCat
+              ? theirCat.d + (theirCat.e || 0) + (theirCat.dod?.score || 0) + (theirCat.max?.score || 0)
+              : Math.min(c.of, ours * factor * (0.94 + (c.id.charCodeAt(0) % 12) / 100));
             const oursPct  = (ours   / c.of) * 100;
             const theirPct = (theirs / c.of) * 100;
             const better = ours >= theirs;
             const theirSub = (isTwoDay && activeDay === 'day1') ? them.catSub1?.[c.id] : them.catSub?.[c.id];
-            const theirDod = theirSub?.dod != null ? theirSub.dod : (c.dod ? theirs * (c.dod.score / ours) : 0);
-            const theirMax = theirSub?.max != null ? theirSub.max : (c.max ? theirs * (c.max.score / ours) : 0);
+            const theirDod = theirCat ? (theirCat.dod?.score || 0) : theirSub?.dod != null ? theirSub.dod : (c.dod ? theirs * (c.dod.score / ours) : 0);
+            const theirMax = theirCat ? (theirCat.max?.score || 0) : theirSub?.max != null ? theirSub.max : (c.max ? theirs * (c.max.score / ours) : 0);
             const theirDe  = Math.max(0, theirs - theirDod - theirMax);
             const deRatio  = c.d / (c.d + (c.e || 0));
-            const theirD   = theirDe * deRatio;
-            const theirE   = c.e ? theirDe * (1 - deRatio) : 0;
+            const theirD   = theirCat ? theirCat.d : theirDe * deRatio;
+            const theirE   = theirCat ? (theirCat.e || 0) : c.e ? theirDe * (1 - deRatio) : 0;
             return (
               <div key={c.id} style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
