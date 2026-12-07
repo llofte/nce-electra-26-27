@@ -423,7 +423,7 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
                     <div>
                       <div className="cat-score">
                         <span style={{ color: accent }}>{score.toFixed(2)}</span>
-                        <span className="cat-of"> /{c.of}</span>
+                        <span className="cat-of"> /{Number(c.of).toFixed(2)}</span>
                       </div>
                     </div>
 
@@ -440,13 +440,15 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
                         {showSubs && subScores.map((item, i) => {
                           const trackPct = item.of != null ? (item.of / c.of) * 100 : 100;
                           const fillPct  = item.of != null ? (item.score / item.of) * 100 : 100;
+                          // Points left on the table → soft red; maxed → plain white
+                          const isMaxed  = item.of == null || item.score >= item.of - 0.001;
                           return (
                             <div key={i} style={{ padding: '7px 0' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 5 }}>
                                 <div style={{ font: '800 12px/1 "Barlow Condensed"', letterSpacing: '.14em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>{item.name}</div>
                                 <div className="mono" style={{ fontSize: 14 }}>
-                                  <b>{item.score.toFixed(2)}</b>
-                                  {item.of != null && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>/{item.of}</span>}
+                                  <b style={{ color: isMaxed ? 'var(--text)' : '#ff8484' }}>{item.score.toFixed(2)}</b>
+                                  {item.of != null && <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>/{Number(item.of).toFixed(2)}</span>}
                                 </div>
                               </div>
                               <div style={{ height: 4, borderRadius: 99 }}>
