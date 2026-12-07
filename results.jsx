@@ -40,7 +40,8 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
   const avg = realPast.length > 0 ? (realPast.reduce((s, c) => s + c.score, 0) / realPast.length).toFixed(2) : null;
   const wins = realPast.length > 0 ? realPast.filter(c => c.placement === 1).length : null;
   const podium = realPast.length > 0 ? realPast.filter(c => c.placement <= 3).length : null;
-  const realPastA = past.filter(c => !c.isTest && c.scoreAthena != null);
+  const realPastA = past.filter(c => !c.isTest && c.scoreAthena != null &&
+    (c.status === 'past' || !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[c.id]?.athena?.totals)));
   const avgA = realPastA.length > 0 ? (realPastA.reduce((s, c) => s + c.scoreAthena, 0) / realPastA.length).toFixed(2) : null;
   const winsA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena === 1).length : null;
   const podiumA = realPastA.length > 0 ? realPastA.filter(c => c.placementAthena != null && c.placementAthena <= 3).length : null;
@@ -542,7 +543,7 @@ function DivisionLeaderboard({ sheet, team = 'electra', eDivLabel = '', aDivLabe
           </thead>
           <tbody>
             {sheet.leaderboard.map(t => {
-              const d2Raw = (isTwoDay && hasDay2Data && !pendingDay2) ? (t.score + t.deductions).toFixed(2) : null;
+              const d2Score = (isTwoDay && hasDay2Data && !pendingDay2) ? t.score.toFixed(2) : null;
               return (
                 <tr key={t.rank} className={t.us ? `us ${team}` : ''}>
                   <td style={{ paddingLeft: 10 }}>
@@ -569,7 +570,7 @@ function DivisionLeaderboard({ sheet, team = 'electra', eDivLabel = '', aDivLabe
                   )}
                   {isTwoDay && (!hasDay2Data || pendingDay2 ? dashCell :
                     <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{d2Raw}</div>
+                      <div className="mono" style={{ fontSize: 14, color: t.us ? accent : 'var(--text-dim)' }}>{d2Score}</div>
                       <div style={{ height: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         {t.deductions > 0 && <span className="mono" style={{ fontSize: 11.5, color: '#ff8484' }}>−{t.deductions.toFixed(2)}</span>}
                       </div>

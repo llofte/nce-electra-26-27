@@ -104,27 +104,33 @@ function HomeScreen({ tweaks, onOpenComp, onOpenScore, onTab }) {
     .filter(c => c.status === 'past' || c.status === 'live')
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  // A comp counts in stats only when that team's final scores are confirmed in the scoresheet
+  const _hasFinalsE = (c) => c.status === 'past' ||
+    !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[c.id]?.electra?.totals);
+  const _hasFinalsA = (c) => c.status === 'past' ||
+    !!(typeof SCORESHEETS !== 'undefined' && SCORESHEETS[c.id]?.athena?.totals);
+
   // Last result block
   const last = past[0];
   const ord = (p) => p === 1 ? 'st' : p === 2 ? 'nd' : p === 3 ? 'rd' : 'th';
-  const lastE = pastOrLive.find(c => c.placement != null);
+  const lastE = pastOrLive.find(c => _hasFinalsE(c) && c.placement != null);
   const lastPlace = lastE
     ? { ordShort: `${lastE.placement}${ord(lastE.placement)}`, of: lastE.of }
     : null;
 
-  const scoredPast = pastOrLive.filter(c => c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
+  const scoredPast = pastOrLive.filter(c => _hasFinalsE(c) && c.score != null && !isNaN(c.score) && !c.isShowcase && !c.isTest);
   const seasonAvg = scoredPast.length > 0
     ? (scoredPast.reduce((s, c) => s + c.score, 0) / scoredPast.length).toFixed(2)
     : null;
 
-  const scoredPastA = pastOrLive.filter(c => c.scoreAthena != null && !isNaN(c.scoreAthena) && !c.isShowcase && !c.isTest);
+  const scoredPastA = pastOrLive.filter(c => _hasFinalsA(c) && c.scoreAthena != null && !isNaN(c.scoreAthena) && !c.isShowcase && !c.isTest);
   const seasonAvgA = scoredPastA.length > 0
     ? (scoredPastA.reduce((s, c) => s + c.scoreAthena, 0) / scoredPastA.length).toFixed(2)
     : null;
-  const lastA = pastOrLive.find(c => c.placementAthena != null);
+  const lastA = pastOrLive.find(c => _hasFinalsA(c) && c.placementAthena != null);
 
-  // Show stats block as soon as any scores exist
-  const hasPast = past.length > 0 || scoredPast.length > 0 || scoredPastA.length > 0;
+  // Show stats block as soon as any team has confirmed final scores
+  const hasPast = scoredPast.length > 0 || scoredPastA.length > 0;
 
   // Total performances: only count fully completed comps
   const totalPerfs = past.filter(c => !c.isShowcase && !c.isTest).reduce((n, c) => n + (c.endDate && c.endDate !== c.date ? 2 : 1), 0);
