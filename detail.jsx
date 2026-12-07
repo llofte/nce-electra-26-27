@@ -451,8 +451,8 @@ function CompSchedule({ comp }) {
         <button key={d} onClick={() => setDay(d)} style={{
           appearance: 'none', border: 'none', cursor: 'pointer',
           height: 28, paddingInline: 11, borderRadius: 6,
-          background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent',
-          color: day === d ? 'var(--text)' : 'var(--text-faint)',
+          background: day === d ? '#d4a429' : 'transparent',
+          color: day === d ? '#0a0907' : 'rgba(245,240,227,0.40)',
           font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase',
         }}>
           {d === 'day1' ? 'D1' : 'D2'}
@@ -606,8 +606,8 @@ function CompDivision({ comp }) {
         <button key={d} onClick={() => setDay(d)} style={{
           appearance: 'none', border: 'none', cursor: 'pointer',
           height: 28, paddingInline: 11, borderRadius: 6,
-          background: day === d ? 'rgba(255,255,255,0.14)' : 'transparent',
-          color: day === d ? 'var(--text)' : 'var(--text-faint)',
+          background: day === d ? '#d4a429' : 'transparent',
+          color: day === d ? '#0a0907' : 'rgba(245,240,227,0.40)',
           font: '800 13px/1 "Barlow Condensed"', letterSpacing: '.12em', textTransform: 'uppercase',
         }}>
           {d === 'day1' ? 'D1' : 'D2'}
