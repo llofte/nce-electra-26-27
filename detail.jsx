@@ -648,11 +648,11 @@ function CompDivision({ comp }) {
 
   return (
     <div className="section" style={{ paddingTop: 0 }}>
-      {hasElectra && (
-        <DivSection teams={comp.division.teams} label={comp.division.label || TEAM.division} teamCount={comp.division.teams.length} accentColor="var(--volt)" showToggle={hasTwoDay} usMatch="Electra"/>
-      )}
       {hasAthena && (
         <DivSection teams={comp.divisionAthena.teams} label={comp.divisionAthena.label || 'L1 Senior Medium'} teamCount={comp.divisionAthena.teams.length} accentColor="var(--athena)" showToggle={hasTwoDay} usMatch="Athena"/>
+      )}
+      {hasElectra && (
+        <DivSection teams={comp.division.teams} label={comp.division.label || TEAM.division} teamCount={comp.division.teams.length} accentColor="var(--volt)" showToggle={hasTwoDay} usMatch="Electra"/>
       )}
       {comp.division?.allNce && (() => {
         const nceTeams = (day === 'day1' ? comp.division.allNce.day1 : comp.division.allNce.day2) || [];
