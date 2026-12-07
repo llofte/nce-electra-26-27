@@ -50,18 +50,18 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
   // For the list: newest first
   const pastDesc = [...past].sort((a, b) => b.date.localeCompare(a.date));
 
-  const StatRow = ({ color, avgVal, winsVal, podiumVal, total }) => (
+  const StatRow = ({ color, emoji, avgVal, winsVal, podiumVal, total }) => (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0, padding: '10px 12px' }}>
       <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-        <div className="l">Avg</div>
+        <div className="l">{emoji} Avg</div>
         <div className="v" style={{ color }}><b>{avgVal ?? '—'}</b></div>
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
-        <div className="l">1st</div>
+        <div className="l">{emoji} 1st</div>
         <div className="v" style={{ color }}><b>{winsVal ?? '—'}</b></div>
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-        <div className="l">Podium</div>
+        <div className="l">{emoji} Podium</div>
         <div className="v" style={{ color }}>
           {podiumVal == null ? <b>—</b> : <><b>{podiumVal}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{total}</span></>}
         </div>
@@ -77,9 +77,9 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
       <div className="section" style={{ paddingTop: 14, paddingBottom: 0 }}>
         <h2 style={{ marginBottom: 8 }}><span className="title">Season Stats</span></h2>
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}>
-          <StatRow color="var(--volt)"   avgVal={avg}  winsVal={wins}  podiumVal={podium}  total={realPast.length}/>
+          <StatRow color="var(--volt)"   emoji="⚡️" avgVal={avg}  winsVal={wins}  podiumVal={podium}  total={realPast.length}/>
           <div style={{ height: 1, background: 'var(--line)', margin: '0 12px' }}/>
-          <StatRow color="var(--athena)" avgVal={avgA} winsVal={winsA} podiumVal={podiumA} total={realPastA.length}/>
+          <StatRow color="var(--athena)" emoji="⚔️" avgVal={avgA} winsVal={winsA} podiumVal={podiumA} total={realPastA.length}/>
         </div>
       </div>
 
