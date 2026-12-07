@@ -92,7 +92,7 @@ function HomeScreen({ tweaks, onOpenComp, onOpenScore, onTab }) {
     return todayISO === next.endDate ? 2 : 1;
   })();
 
-  const upcoming = allComps.filter(c => c.status === 'upcoming' || c.status === 'live').slice(0, 3);
+  const upcoming = allComps.filter(c => c.status === 'upcoming').slice(0, 3);
 
   // Past comps (status=past only) — used for the past section list and perf count
   const past = allComps
