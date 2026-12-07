@@ -51,17 +51,18 @@ function ResultsScreen({ tweaks, onOpenScoresheet }) {
   const pastDesc = [...past].sort((a, b) => b.date.localeCompare(a.date));
 
   const StatRow = ({ color, emoji, avgVal, winsVal, podiumVal, total }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0, padding: '10px 12px' }}>
-      <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 0', borderRadius: 0 }}>
-        <div className="l">{emoji} Avg</div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr 1fr', gap: 0, padding: '10px 12px', alignItems: 'center' }}>
+      <div style={{ fontSize: 28, lineHeight: 1, padding: '0 12px 0 2px', borderRight: '1px solid var(--line)', alignSelf: 'stretch', display: 'flex', alignItems: 'center' }}>{emoji}</div>
+      <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px 0 12px', borderRadius: 0 }}>
+        <div className="l">Avg</div>
         <div className="v" style={{ color }}><b>{avgVal ?? '—'}</b></div>
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', borderRight: '1px solid var(--line)', padding: '0 8px', borderRadius: 0 }}>
-        <div className="l">{emoji} 1st</div>
+        <div className="l">1st</div>
         <div className="v" style={{ color }}><b>{winsVal ?? '—'}</b></div>
       </div>
       <div className="stat" style={{ background: 'none', border: 'none', padding: '0 0 0 8px', borderRadius: 0 }}>
-        <div className="l">{emoji} Podium</div>
+        <div className="l">Podium</div>
         <div className="v" style={{ color }}>
           {podiumVal == null ? <b>—</b> : <><b>{podiumVal}</b><span style={{ fontSize: 14, color: 'var(--text-dim)' }}>/{total}</span></>}
         </div>
