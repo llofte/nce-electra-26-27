@@ -387,8 +387,8 @@ function ScoreBreakdown({ sheet, team = 'electra' }) {
           Scoresheet not yet available
         </div>
       ) : [
-        { label: 'Building',        ids: ['stunts', 'pyramid', 'tosses'], sectionQuote: sheet.sectionNotes?.building },
-        { label: 'Tumbling',        ids: ['st', 'rt', 'jumps'],          sectionQuote: sheet.sectionNotes?.tumbling },
+        { label: 'Building',        ids: ['stunts', 'pyramid', 'tosses'], sectionQuote: (!isTwoDay || day === 'day1') ? sheet.sectionNotes?.building : null },
+        { label: 'Tumbling',        ids: ['st', 'rt', 'jumps'],          sectionQuote: (!isTwoDay || day === 'day1') ? sheet.sectionNotes?.tumbling : null },
         { label: 'Overall Routine', ids: ['rc', 'ft', 'dance', 'show'] },
       ].map((group, gi) => {
         const groupCats = cats.filter(c => group.ids.includes(c.id));
@@ -723,7 +723,7 @@ function CompareView({ sheet, team = 'electra' }) {
         ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 9 }}>
           {cats.map(c => {
-            const ours = c.judges.reduce((s, j) => s + j.s, 0) / c.judges.length;
+            const ours = c.d + (c.e || 0) + (c.dod?.score || 0) + (c.max?.score || 0);
             const theirCat = ((isTwoDay && activeDay === 'day1') ? them.cats1 : them.cats2)?.find(x => x.id === c.id);
             const factor = themScoreForDay / usScoreForDay;
             const theirs = theirCat
