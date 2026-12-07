@@ -779,7 +779,10 @@ function CompsScreen({ tweaks, onOpenComp, onOpenScore }) {
             <span className="more" style={{ color: 'var(--text-faint)' }}>This season</span>
           </h2>
           {past.map(c => {
-            const ord = (p) => p === 1 ? '1st' : p === 2 ? '2nd' : p === 3 ? '3rd' : `${p}th`;
+            // Scored comps use the same card as the Results tab
+            if (!c.isShowcase && !c.isTest && (c.score != null || c.scoreAthena != null) && window.ResultRow) {
+              return <ResultRow key={c.id} comp={c} onOpen={() => onOpenComp(c.id)}/>;
+            }
             const extraStyle = c.isShowcase
               ? { outline: '1.5px dotted rgba(212,164,41,0.4)', outlineOffset: '-1px' }
               : c.isTest
@@ -802,22 +805,6 @@ function CompsScreen({ tweaks, onOpenComp, onOpenScore }) {
                         : null
                     }
                   </div>
-                  {!c.isShowcase && !c.isTest && (c.score != null || c.scoreAthena != null) && (() => {
-                    const Res = ({ emoji, color, place, of, score }) => (
-                      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5, whiteSpace: 'nowrap' }}>
-                        <span>{emoji}</span>
-                        {place != null && <span style={{ color: 'var(--gold-soft)', fontWeight: 700 }}>{ord(place)}</span>}
-                        {place != null && of != null && <span style={{ color: 'var(--text-faint)', fontSize: '0.85em' }}>of {of}</span>}
-                        <span className="mono" style={{ color }}>{Number(score).toFixed(2)}</span>
-                      </span>
-                    );
-                    return (
-                      <div className="loc" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: 4 }}>
-                        {c.score != null && <Res emoji="⚡️" color="var(--volt)" place={c.placement} of={c.of} score={c.score}/>}
-                        {c.scoreAthena != null && <Res emoji="⚔️" color="var(--athena)" place={c.placementAthena} of={c.ofAthena} score={c.scoreAthena}/>}
-                      </div>
-                    );
-                  })()}
                 </div>
                 <div className="chev"><Icon.Chev/></div>
               </div>

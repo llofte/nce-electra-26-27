@@ -128,6 +128,7 @@ function ResultRow({ comp, onOpen }) {
         </div>
         {/* Team scores — horizontal, bottom of card */}
         <div style={{ display: 'flex', gap: 18, marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)', alignItems: 'baseline', flexWrap: 'wrap' }}>
+          {comp.score != null && (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
             {ePlace
               ? <span style={{ font: '400 24px/1 Anton', color: 'var(--volt)' }}>⚡️ {ePlace}<sup style={{ fontSize: 13 }}>{suf(ePlace)}</sup></span>
@@ -135,6 +136,7 @@ function ResultRow({ comp, onOpen }) {
             }
             <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--volt)' }}>{comp.score.toFixed(2)}</span>
           </div>
+          )}
           {hasA && (
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
               {aPlace
@@ -919,4 +921,4 @@ function AllNceView({ comp }) {
   );
 }
 
-Object.assign(window, { ResultsScreen, ScoresheetScreen });
+Object.assign(window, { ResultsScreen, ScoresheetScreen, ResultRow });
