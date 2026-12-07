@@ -632,6 +632,9 @@ function CompareView({ sheet, team = 'electra' }) {
   const theirDayDed = (isTwoDay && activeDay === 'day1') ? them.deductions1 : them.deductions;
   const theirDayPS  = (!hasDay2Data || (isTwoDay && activeDay === 'day1')) ? them.score1 : them.score;
   const theirDayRS  = (theirDayPS + theirDayDed);
+  const _cmp = (a, b) => Math.sign(Math.round(a * 100) - Math.round(b * 100));
+  const usColor   = (a, b) => ['#ff8484', 'var(--text-faint)', accent][_cmp(a, b) + 1];
+  const themColor = (a, b) => _cmp(a, b) === 0 ? 'var(--text-faint)' : 'var(--text-dim)';
 
   return (
     <>
@@ -740,6 +743,12 @@ function CompareView({ sheet, team = 'electra' }) {
             const deRatio  = c.d / (c.d + (c.e || 0));
             const theirD   = theirCat ? theirCat.d : theirDe * deRatio;
             const theirE   = theirCat ? (theirCat.e || 0) : c.e ? theirDe * (1 - deRatio) : 0;
+            const subs = [
+              { k: 'D', us: c.d, them: theirD },
+              c.e   && { k: 'E',   us: c.e,         them: theirE },
+              c.dod && { k: 'DOD', us: c.dod.score, them: theirDod },
+              c.max && { k: 'MAX', us: c.max.score, them: theirMax },
+            ].filter(Boolean);
             return (
               <div key={c.id} style={{ padding: '10px 12px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -759,24 +768,11 @@ function CompareView({ sheet, team = 'electra' }) {
                 {/* Electra legend */}
                 {(c.e || c.dod) && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 3, paddingLeft: 42, alignItems: 'center' }}>
-                    <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
-                      D <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.d.toFixed(2)}</b>
-                    </span>
-                    {c.e && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
-                        E <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.e.toFixed(2)}</b>
+                    {subs.map(sub => (
+                      <span key={sub.k} style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: usColor(sub.us, sub.them) }}>
+                        {sub.k} <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, fontWeight: 700 }}>{sub.us.toFixed(2)}</b>
                       </span>
-                    )}
-                    {c.dod && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
-                        DOD <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.dod.score.toFixed(2)}</b>
-                      </span>
-                    )}
-                    {c.max && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: accent }}>
-                        MAX <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: accent, fontWeight: 700 }}>{c.max.score.toFixed(2)}</b>
-                      </span>
-                    )}
+                    ))}
                   </div>
                 )}
                 {/* Competitor bar — single solid */}
@@ -790,24 +786,11 @@ function CompareView({ sheet, team = 'electra' }) {
                 {/* Competitor legend */}
                 {(c.e || c.dod) && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 3, paddingLeft: 42, alignItems: 'center' }}>
-                    <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-                      D <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--text-dim)', fontWeight: 700 }}>{theirD.toFixed(2)}</b>
-                    </span>
-                    {c.e && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-                        E <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--text-dim)', fontWeight: 700 }}>{theirE.toFixed(2)}</b>
+                    {subs.map(sub => (
+                      <span key={sub.k} style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: themColor(sub.us, sub.them) }}>
+                        {sub.k} <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, fontWeight: 700 }}>{sub.them.toFixed(2)}</b>
                       </span>
-                    )}
-                    {theirDod > 0 && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-                        DOD <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--text-dim)', fontWeight: 700 }}>{theirDod.toFixed(2)}</b>
-                      </span>
-                    )}
-                    {theirMax > 0 && (
-                      <span style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-                        MAX <b style={{ fontFamily: '"JetBrains Mono"', fontSize: 11.5, color: 'var(--text-dim)', fontWeight: 700 }}>{theirMax.toFixed(2)}</b>
-                      </span>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>
