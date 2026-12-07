@@ -634,7 +634,7 @@ function CompareView({ sheet, team = 'electra' }) {
   const theirDayRS  = (theirDayPS + theirDayDed);
   const _cmp = (a, b) => Math.sign(Math.round(a * 100) - Math.round(b * 100));
   const usColor   = (a, b) => ['#ff8484', 'var(--text-faint)', accent][_cmp(a, b) + 1];
-  const themColor = (a, b) => _cmp(a, b) === 0 ? 'var(--text-faint)' : 'var(--text-dim)';
+  const themColor = (a, b) => _cmp(a, b) === 0 ? 'var(--text-faint)' : 'var(--text)';
 
   return (
     <>
