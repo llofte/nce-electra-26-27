@@ -287,8 +287,16 @@ function _transformCompetitions(fields) {
         city:         f.city,
         date:         f.date,
         endDate:      f.endDate || null,
-        // A comp whose last day is before today is finished, whatever Airtable says
-        status:       ((f.endDate || f.date) && (f.endDate || f.date) < _iso(new Date())) ? 'past' : f.status,
+        // Status comes purely from dates (Airtable's status field is ignored):
+        // before start = upcoming, start..end = live, after end = past.
+        // "Scores are final" on comp day is driven by the scoresheet data itself, not status.
+        status: (() => {
+          const t = _iso(new Date());
+          if (!f.date) return 'upcoming';
+          if (t < f.date) return 'upcoming';
+          if (t > (f.endDate || f.date)) return 'past';
+          return 'live';
+        })(),
         hasScoresheet: f.hasScoresheet || false,
         isShowcase:    f.isShowcase    || false,
         isTest:        f.isTest        || false,
