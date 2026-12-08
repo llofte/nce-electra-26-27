@@ -265,7 +265,7 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
               )}
               <div style={{ borderLeft: placement ? '1px solid var(--line)' : 'none', paddingLeft: placement ? 14 : 0 }}>
                 <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{comp.endDate && comp.endDate !== comp.date ? 'Day 1 Score' : 'Event Score'}</div>
-                <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{score.toFixed(2)}</div>
+                <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{score.toFixed(4)}</div>
               </div>
             </div>
           </div>
@@ -321,17 +321,17 @@ function ScoresheetScreen({ compId, team = 'electra', onBack }) {
             </div>
             <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 14 }}>
               <div className="eyebrow" style={{ color: 'var(--gold-soft)' }}>{(pendingDay2 || (isTwoDay && !hasDay2Data)) ? 'Day 1 Score' : 'Event Score'}</div>
-              <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{headlineScore.toFixed(2)}</div>
+              <div className="mono" style={{ fontSize: 38, fontWeight: 700, color: 'var(--text)', marginTop: 2, lineHeight: 1 }}>{headlineScore.toFixed(4)}</div>
               {isTwoDay && !pendingDay2 && (
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                   <div>
                     <div style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>Day 1</div>
-                    <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals1.final.toFixed(2)}</div>
+                    <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals1.final.toFixed(4)}</div>
                   </div>
                   <div>
                     <div style={{ font: '700 11px/1 "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>Day 2</div>
                     {hasDay2Data
-                      ? <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals.final.toFixed(2)}</div>
+                      ? <div className="mono" style={{ fontSize: 17, color: 'var(--text-dim)', marginTop: 2 }}>{s.totals.final.toFixed(4)}</div>
                       : <div style={{ fontSize: 12, color: 'var(--text-faint)', fontStyle: 'italic', marginTop: 3 }}>Not yet available</div>
                     }
                   </div>
@@ -871,7 +871,7 @@ function AllNceView({ comp }) {
           <span className="mono" style={{ fontSize: 12, lineHeight: 1, color: 'var(--text-dim)', marginLeft: 5 }}>of {r.of}</span>
         </> : <span style={{ font: '400 30px/30px Anton', color: 'var(--text-faint)' }}>—</span>}
       </div>
-      <div style={{ font: '700 11px/11px "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)', marginTop: 4, whiteSpace: 'nowrap' }}>{label}{_dayTag}</div>
+      <div style={{ font: '700 11px/11px "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--gold-soft)', marginTop: 4, whiteSpace: 'nowrap' }}>{label}{_dayTag}</div>
     </div>
   );
 
