@@ -843,8 +843,52 @@ function AllNceView({ comp }) {
     </td>
   );
 
+  // ── Hero: where Electra + Athena rank among San Jose and all NCE teams ──
+  // Final mode once any two-day team has a Day 2 score; before that, rank by Day 1.
+  const finalMode = rows.some(r => r.ps1 != null && r.ps2 != null);
+  const _rankScore = (r) => finalMode ? (r.es ?? r.ps2 ?? r.ps1 ?? null) : (r.ps1 ?? r.es ?? r.ps2 ?? null);
+  const _scored = rows.filter(r => _rankScore(r) != null);
+  const _sjScored = _scored.filter(r => _city(r.gym) === 'San Jose');
+  const _rankIn = (pool, team) => {
+    const me = pool.find(r => r.team === team);
+    if (!me) return null;
+    const s = _rankScore(me);
+    return { rank: 1 + pool.filter(r => _rankScore(r) > s + 0.00001).length, of: pool.length };
+  };
+  const _suf = p => (p % 100 >= 11 && p % 100 <= 13) ? 'th' : p % 10 === 1 ? 'st' : p % 10 === 2 ? 'nd' : p % 10 === 3 ? 'rd' : 'th';
+  const _dayTag = finalMode ? '' : ' · Day 1';
+  const heroTeams = [
+    { team: 'Electra', emoji: '⚡️', color: 'var(--volt)' },
+    { team: 'Athena',  emoji: '⚔️', color: 'var(--athena)' },
+  ];
+  // Fixed sizes so the card lands at 125px: 2 rows × (8+30+4+11+8) + 1 divider + 2 border
+  const RankCell = ({ r, label, color }) => (
+    <div style={{ borderLeft: '1px solid var(--line)', paddingLeft: 12, minWidth: 0 }}>
+      <div style={{ height: 30, display: 'flex', alignItems: 'baseline', whiteSpace: 'nowrap' }}>
+        {r ? <>
+          <span style={{ font: '400 30px/30px Anton', color }}>{r.rank}</span>
+          <span style={{ font: '400 13px/13px Anton', color, alignSelf: 'flex-start', marginTop: 2 }}>{_suf(r.rank)}</span>
+          <span className="mono" style={{ fontSize: 12, lineHeight: 1, color: 'var(--text-dim)', marginLeft: 5 }}>of {r.of}</span>
+        </> : <span style={{ font: '400 30px/30px Anton', color: 'var(--text-faint)' }}>—</span>}
+      </div>
+      <div style={{ font: '700 11px/11px "Barlow Condensed"', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--text-faint)', marginTop: 4, whiteSpace: 'nowrap' }}>{label}{_dayTag}</div>
+    </div>
+  );
+
   return (
     <div style={{ padding: '0 var(--pad-x) 24px' }}>
+      <div className="card" style={{ padding: 0, marginBottom: 14, overflow: 'hidden' }}>
+        {heroTeams.map((t, i) => (
+          <React.Fragment key={t.team}>
+            {i > 0 && <div style={{ height: 1, background: 'var(--line)', margin: '0 14px' }}/>}
+            <div style={{ display: 'grid', gridTemplateColumns: '96px 1fr 1fr', alignItems: 'center', padding: '8px 14px' }}>
+              <div style={{ font: '800 14px/1 "Barlow Condensed"', letterSpacing: '.1em', textTransform: 'uppercase', color: t.color, whiteSpace: 'nowrap' }}>{t.emoji} {t.team}</div>
+              <RankCell r={_rankIn(_sjScored, t.team)} label="San Jose" color={t.color}/>
+              <RankCell r={_rankIn(_scored, t.team)}   label="All NCE"  color={t.color}/>
+            </div>
+          </React.Fragment>
+        ))}
+      </div>
       <div className="eyebrow" style={{ marginBottom: 8 }}>{rows.length} teams · NorCal Elite</div>
       <div className="card" style={{ padding: '4px 0' }}>
         <table className="lb" style={{ fontSize: 14 }}>
